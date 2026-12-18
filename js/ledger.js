@@ -73,7 +73,7 @@
       <label class="fld"><span>所屬成員</span><select name="${ln}_mem">${A.memberOpts().map(([v, t, g]) => `<option value="${esc(v)}"${g ? ` data-g="${esc(g)}"` : ''}${l.memberId === v ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select></label>
       <label class="fld"><span>數量</span><input type="number" min="1" name="${ln}_qty" value="${esc(l.qty || 1)}" inputmode="numeric"></label>
       <label class="fld"><span>個人備註</span><input name="${ln}_note" value="${esc(l.note || '')}"></label>
-      <div class="fld full"><span>實物照片 *（至少一張，張數不限，第一張當圖鑑封面）</span><div class="media" data-media="${ln}_photos" data-accept="image/*" data-capture="1"></div></div>
+      <div class="fld full"><span>實物照片 *（拍照或上傳，至少一張，張數不限，第一張當圖鑑封面）</span><div class="media" data-media="${ln}_photos" data-accept="image/*" data-capture="1"></div></div>
       <div class="fld"><span>暫時圖片（只限預購／運送中：訂單截圖或官方商品圖）</span><div class="media" data-media="${ln}_temp" data-single="1" data-accept="image/*"></div></div></div>`;
   };
   const readLines = (form, F) => $$('[data-line]', form).map(el => {
@@ -146,7 +146,7 @@
           v.title = ls[0].name + (ls.length > 1 ? ` 等 ${ls.length} 件` : '');
           v.memberId = v.memberId || ls[0].memberId;
           const noPhoto = ls.filter(l => !l.front);
-          if (noPhoto.length && v.status !== 'wish' && (v.arrive === '已到貨' || noPhoto.some(l => !l.temp))) { A.toast(`「${noPhoto[0].name}」還沒有照片：購買週邊至少要拍一張實物照片（預購／運送中可先放暫時圖片）`); return false; }
+          if (noPhoto.length && v.status !== 'wish' && (v.arrive === '已到貨' || noPhoto.some(l => !l.temp))) { A.toast(`「${noPhoto[0].name}」還沒有照片：購買週邊至少要有一張實物照片，拍照或從相簿上傳都可以（預購／運送中可先放暫時圖片）`); return false; }
           v.photoPending = noPhoto.length > 0;
         } else { v.lines = []; v.photoPending = false; delete v.arrive; }
         const isNew = !e.id;

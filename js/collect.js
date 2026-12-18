@@ -102,7 +102,7 @@
         if (linked) { delete v.price; delete v.currency; }
         v.photoPending = !v.front || (v.front === it.tempImg && !!it.tempImg);
         if (v.photoPending && OWNED.includes(v.status) && (linked || sync) && !await A.ask('這件實體週邊還沒有實物正面照片，會先標成「待補照片」。要先儲存嗎？', '先儲存', false)) return false;
-        if (sync && v.price && !v.front && !['預購中', '運送中', '願望清單', '尚未收藏'].includes(v.status)) { A.toast('購買週邊至少要拍一張實物照片，才能同步新增儲值紀錄'); return false; }
+        if (sync && v.price && !v.front && !['預購中', '運送中', '願望清單', '尚未收藏'].includes(v.status)) { A.toast('購買週邊至少要有一張實物照片（拍照或上傳都可以），才能同步新增儲值紀錄'); return false; }
         const rec = await A.save({ ...it, ...v, kind: 'item' });
         if (linked) {
           // keep the order's line in step with the collectible (amount stays on the order: no double counting)

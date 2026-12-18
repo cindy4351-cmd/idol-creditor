@@ -143,7 +143,7 @@
   function drawMedia(box, F) {
     const n = box.dataset.media, items = F.media[n], single = !!box.dataset.single;
     box.innerHTML = items.map((m, i) => `<div class="th">${m.type === 'video' ? `<video src="${A.blob(m.id)}" muted playsinline></video>` : `<img src="${A.blob(m.id)}" alt="">`}<button type="button" data-rm="${i}" aria-label="移除">✕</button>${!single && i ? `<button type="button" class="mv" data-mv="${i}" aria-label="往前移">←</button>` : ''}</div>`).join('') +
-      ((single && items.length) || !A.canUpload() ? '' : `<label class="add">${box.dataset.capture ? '拍照<br>或上傳' : '＋ 上傳'}<input type="file" accept="${box.dataset.accept}"${box.dataset.capture ? ' capture="environment"' : ''}${single ? '' : ' multiple'}></label>`);
+      ((single && items.length) || !A.canUpload() ? '' : `<label class="add">${box.dataset.capture ? '拍照<br>或上傳' : '＋ 上傳'}<input type="file" accept="${box.dataset.accept}"${single ? '' : ' multiple'}></label>`);
   }
   // A.form({title, fields, values, onSave, onDelete, key})
   A.form = cfg => {
