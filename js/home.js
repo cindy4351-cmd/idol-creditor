@@ -94,13 +94,13 @@
       <p class="notice small" style="margin-top:10px">TMI 只收錄可查證的公開資訊（官方訪談、節目發言、官方社群等），每張都需要附上來源與公開日期。本 App 不會自行產生藝人故事，也請勿收錄私人資訊或未經證實的傳聞。</p></div>
       <div class="grid sm sec"><div class="card"><div class="muted small">已解鎖</div><div class="big">${got.length} / ${all.length}</div></div><div class="card"><div class="muted small">連續儲值紀錄</div><div class="big">${A.streak()} 天</div><div class="muted small">7 天解鎖閃粉卡面・30 天解鎖全息卡面</div></div>
       <div class="card"><div class="muted small">抽卡模式</div><select class="btn" style="width:100%;margin-top:6px" data-chg="tmiMode" aria-label="抽卡模式"><option value="bias"${s.tmiMode === 'bias' ? ' selected' : ''}>本命優先</option><option value="all"${s.tmiMode === 'all' ? ' selected' : ''}>全團體隨機</option>${A.groups().map(g => `<option value="g:${esc(g.id)}"${s.tmiMode === 'group' && s.tmiGroup === g.id ? ' selected' : ''}>指定：${esc(g.name)}</option>`).join('')}</select></div></div>
-      <div class="row">${A.seg('tmi', 'fav', [['', '全部已解鎖'], ['1', '我的最愛']], f.fav || '')}<span class="spacer"></span><label class="btn sm">匯入檔案<input type="file" accept=".csv,text/csv,.json,application/json,.txt" data-chg="importTMI" hidden></label><button class="btn sm" data-act="tmiTemplate">範本</button><button class="btn sm" data-act="tmiManage">管理卡庫（${all.length}）</button></div>
+      <div class="row">${A.seg('tmi', 'fav', [['', '全部已解鎖'], ['1', '我的最愛']], f.fav || '')}<span class="spacer"></span><label class="btn sm">匯入檔案（PDF／CSV）<input type="file" accept=".csv,text/csv,.json,application/json,.txt,.pdf,application/pdf" data-chg="importTMI" hidden></label><button class="btn sm" data-act="tmiTemplate">範本</button><button class="btn sm" data-act="tmiManage">管理卡庫（${all.length}）</button></div>
       ${all.length ? `<div class="grid sm sec" style="grid-template-columns:repeat(auto-fill,minmax(130px,1fr))">${show.map(t => `<div class="mini" data-act="openTMI" data-id="${esc(t.id)}" style="border-color:${esc(A.get(t.memberId)?.color || A.gColor(t.groupId))}"><b>${esc(A.get(t.memberId)?.name || A.gName(t.groupId))}${t.fav ? ' ♡' : ''}</b><p>${esc(t.content)}</p>${t.status === 'sample' ? '<span class="sample">範例</span>' : ''}</div>`).join('')}${f.fav ? '' : Array.from({ length: Math.min(12, all.length - got.length) }, () => '<div class="mini lock" aria-label="未解鎖">?</div>').join('')}</div>` : A.empty('卡庫還是空的。新增你從官方來源看到的小知識，之後每天完成儲值紀錄就會解鎖一張。', 'editTMI', '＋ 新增 TMI')}`;
   };
   A.actions.tmiMode = v => v.startsWith('g:') ? A.setSettings({ tmiMode: 'group', tmiGroup: v.slice(2) }) : A.setSettings({ tmiMode: v });
   A.actions.tmiManage = () => {
     const all = A.scoped('tmi');
-    const ov = A.sheet('管理 TMI 卡庫', `<div class="notice small" style="margin-bottom:10px"><b>用檔案一次匯入</b><br>下載範本，用 Excel、Numbers 或 Google 試算表填好後另存成 CSV（UTF-8），再選檔案匯入。也接受同樣欄位的 JSON。每張卡都要附「來源名稱」和「公開日期」，沒有來源的列不會匯入。<div class="row" style="margin-top:8px"><button class="btn sm" data-act="tmiTemplate">下載填寫範本</button><label class="btn sm pri">選擇檔案匯入<input type="file" accept=".csv,text/csv,.json,application/json,.txt" data-chg="importTMI" hidden></label><button class="btn sm" data-act="editTMI">＋ 手動新增一張</button></div></div><p class="muted small">未解鎖的卡片內容也在這裡，若想保留驚喜可以不看。</p><div class="list">${all.map(t => `<div class="li" data-act="editTMI" data-id="${esc(t.id)}"><div class="t"><b>${esc(A.get(t.memberId)?.name || A.gName(t.groupId))}・${esc(t.type || '')}</b><span class="muted small">${t.unlockedAt ? '已解鎖' : '未解鎖'}・${esc(t.sourceName || '未附來源')}</span></div></div>`).join('') || '<p class="muted">尚無卡片</p>'}</div>`);
+    const ov = A.sheet('管理 TMI 卡庫', `<div class="notice small" style="margin-bottom:10px"><b>用檔案一次匯入</b><br>可以直接選 PDF（例如整理好的訪談、節目筆記），會自動切成一則一則並分類，確認後再匯入。也可以下載範本，用 Excel 或 Google 試算表填好存成 CSV（UTF-8）匯入；內容類型、團體空白時會自動判斷。每張卡都要附「來源名稱」和「公開日期」，沒有來源的列不會匯入。<div class="row" style="margin-top:8px"><button class="btn sm" data-act="tmiTemplate">下載填寫範本</button><label class="btn sm pri">選擇檔案匯入<input type="file" accept=".csv,text/csv,.json,application/json,.txt,.pdf,application/pdf" data-chg="importTMI" hidden></label><button class="btn sm" data-act="editTMI">＋ 手動新增一張</button></div></div><p class="muted small">未解鎖的卡片內容也在這裡，若想保留驚喜可以不看。</p><div class="list">${all.map(t => `<div class="li" data-act="editTMI" data-id="${esc(t.id)}"><div class="t"><b>${esc(A.get(t.memberId)?.name || A.gName(t.groupId))}・${esc(t.type || '')}</b><span class="muted small">${t.unlockedAt ? '已解鎖' : '未解鎖'}・${esc(t.sourceName || '未附來源')}</span></div></div>`).join('') || '<p class="muted">尚無卡片</p>'}</div>`);
     ov.addEventListener('click', e => e.target.closest('[data-act]') && ov.close());
   };
   /* ---------- TMI 檔案匯入（CSV／JSON） ---------- */
@@ -126,6 +126,7 @@
   };
   A.actions.importTMI = async (v, t) => {
     const file = t.files[0]; t.value = ''; if (!file) return;
+    if (/\.pdf$/i.test(file.name) || file.type === 'application/pdf') return A.actions.importTMIPdf(file);
     let objs = [];
     try {
       const txt = await file.text();
@@ -143,7 +144,9 @@
       if (!r.sourceName) return bad.push(`第 ${n} 列沒有來源名稱`);
       if (!r.publishedAt) return bad.push(`第 ${n} 列公開日期格式不對`);
       if (r.sourceUrl && !A.safeUrl(r.sourceUrl)) return bad.push(`第 ${n} 列來源網址要以 https:// 開頭`);
+      if (!r.group) { const w = A.guessTMIWho ? A.guessTMIWho(r.content + ' ' + r.member, '') : {}; const g = A.get(w.groupId); if (g) { r.group = g.name; if (!r.member && w.memberId) r.member = A.get(w.memberId)?.name || ''; } }
       if (!r.group) return bad.push(`第 ${n} 列沒有團體`);
+      if (!r.type && A.guessTMIType) r.type = A.guessTMIType(r.content);
       rows.push(r);
     });
     if (!rows.length) return A.toast(bad.length ? '沒有可匯入的卡片：' + bad.slice(0, 3).join('；') : '檔案中沒有可匯入的卡片');

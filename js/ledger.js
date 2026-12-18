@@ -17,7 +17,7 @@
     const f = A.ui.f.ledger || {}, tab = f.tab || 'list', ym = f.month || A.ym(A.today()), s = A.settings();
     const bs = A.budgetState();
     const monthSpend = A.spend(e => A.ym(e.date) === ym);
-    let h = `<div class="sec row"><h1 class="y2k">儲值紀錄</h1><span class="spacer"></span><button class="btn sm" data-act="zeroDay">零儲值日</button><button class="btn pri sm" data-act="editExpense">＋ 新增儲值</button></div>`;
+    let h = `<div class="sec row"><h1 class="y2k">儲值紀錄</h1><span class="spacer"></span><button class="btn sm" data-act="importExpenses">匯入檔案</button><button class="btn sm" data-act="zeroDay">零儲值日</button><button class="btn pri sm" data-act="editExpense">＋ 新增儲值</button></div>`;
     h += A.seg('ledger', 'tab', [['list', '儲值明細'], ['cal', '儲值日曆'], ['pending', '待付款／預購／待補照片'], ['report', '儲值統計'], ['budget', '儲值預算／類別']], tab);
     if (A.kittyFig && A.kitty().mascot_visible && tab !== 'budget') { const ks = A.kittyState(A.cur(), ym); h += `<div class="kled sec"><a href="#kitty" class="kled-f" aria-label="債債貓衣櫃">${A.kittyFig({ state: ks, size: 86, still: true, bg: 'none' })}</a><div><b>${esc(ks.ym.replace('-', ' 年 '))} 月・${esc(ks.def.name)}</b><div class="small muted">${ks.budget > 0 ? `本月儲值 ${A.money(ks.spent)} / 預算 ${A.money(ks.budget)}・使用率 ${Math.round(ks.usage)}%` : '這個月沒有設定儲值預算'}</div><div class="small" style="font-family:var(--hand)">「${esc(A.kittyLine(ks))}」</div></div></div>`; }
     if (tab === 'report') return h + A.reportHtml();
@@ -134,6 +134,21 @@
         form.querySelector('#addLine').onclick = () => { lines = readLines(form, F); lines.push({ lid: A.rid('ln'), qty: 1, colCatId: A.colCatFor(cat.value) }); draw(); };
         box.addEventListener('click', ev => { const b = ev.target.closest('[data-lrm]'); if (b) { lines = readLines(form, F).filter(l => l.lid !== b.dataset.lrm); draw(); } });
         draw(); toggle();
+        // 自動分類：新紀錄在你還沒自己選類別前，依品項名稱判斷
+        let touched = !!e.id || !!(prefill && prefill.catId), auto = false, tmr;
+        const hint = document.createElement('small'); hint.className = 'hint'; cat.closest('label').appendChild(hint);
+        cat.addEventListener('change', () => { if (!auto) { touched = true; hint.textContent = ''; } });
+        const guess = (txt, fromLine) => {
+          if (touched) return; const g = A.guessExpCat(txt); if (!g || g.id === cat.value) return;
+          const title = form.elements.title, wasPhys = A.isPhys(cat.value);
+          auto = true; cat.value = g.id; cat.dispatchEvent(new Event('change')); auto = false;
+          hint.textContent = `已自動分類為「${A.catName(g.id)}」（${g.why}），可以自己改`;
+          if (!fromLine && A.isPhys(g.id) && !wasPhys) { const n = box.querySelector('[name$=_name]'); if (n && !n.value) { n.value = title.value; n.focus(); n.setSelectionRange(n.value.length, n.value.length); } }
+          if (fromLine && !A.isPhys(g.id) && !title.value) title.value = txt;
+        };
+        form.elements.title.addEventListener('input', () => { clearTimeout(tmr); tmr = setTimeout(() => guess(form.elements.title.value), 900); });
+        form.elements.title.addEventListener('change', () => { clearTimeout(tmr); guess(form.elements.title.value); });
+        box.addEventListener('input', ev => { const n = box.querySelector('[name$=_name]'); if (ev.target === n) { clearTimeout(tmr); tmr = setTimeout(() => guess(n.value, true), 900); } });
       },
       onSave: async (v, form, F) => {
         v.rate = v.rate || A.settings().rates[v.currency] || 1;
@@ -236,7 +251,7 @@
       ${A.win('成員儲值比例', A.bars(by(e => e.memberId, k => A.get(k)?.name || '全體／未指定', k => A.get(k)?.color), pct))}
       ${A.win('儲值分析：儲值類別', A.bars(by(e => e.catId, k => A.catName(k)), pct))}
       ${A.win('原始幣別', A.bars(by(e => e.currency, k => k)))}</div>
-      <div class="row"><button class="btn" data-act="exportCSV">匯出儲值明細 CSV</button></div>`;
+      <div class="row"><button class="btn" data-act="exportCSV">匯出儲值明細 CSV</button><button class="btn" data-act="importExpenses">匯入 CSV／JSON</button><button class="btn" data-act="expTemplate">下載匯入範本</button></div><p class="muted small">匯入時「儲值類別」可以空白，會依你以前的紀錄和關鍵字自動分類。</p>`;
     return h;
   };
   /* ---------- 儲值收據 (thermal-receipt view of a month or year) ---------- */
