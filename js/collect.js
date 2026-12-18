@@ -65,7 +65,7 @@
       ${i.note ? `<p style="white-space:pre-wrap">${esc(i.note)}</p>` : ''}
       ${(i.detail || []).length ? `<div class="row">${i.detail.map(d => `<div class="pc" style="width:80px" data-act="zoom" data-id="${esc(d.id)}">${img(d.id)}</div>`).join('')}</div>` : ''}
       ${i.photoPending ? `<div class="notice warn small">${['預購中', '運送中'].includes(i.status) ? '商品還沒到貨，目前顯示的是暫時圖片。收到後記得補拍實物。' : '這件實體週邊還沒有實物照片，補拍後才算正式收藏。'}</div>` : ''}
-      ${i.expenseId && A.get(i.expenseId) ? `<p class="small">關聯儲蓄紀錄：<button class="link" data-act="editExpense" data-id="${esc(i.expenseId)}">${esc(A.get(i.expenseId).title || '')}・${A.money(A.get(i.expenseId).amount, A.get(i.expenseId).currency)}</button></p>` : ''}
+      ${i.expenseId && A.get(i.expenseId) ? `<p class="small">關聯儲值紀錄：<button class="link" data-act="editExpense" data-id="${esc(i.expenseId)}">${esc(A.get(i.expenseId).title || '')}・${A.money(A.get(i.expenseId).amount, A.get(i.expenseId).currency)}</button></p>` : ''}
       <div class="fbar">${['預購中', '運送中'].includes(i.status) && i.expenseId ? `<button class="btn" data-act="arrived" data-id="${esc(i.expenseId)}">已到貨，補拍實物</button>` : ''}<button class="btn pri" data-act="editItem" data-id="${esc(i.id)}">${i.photoPending ? '補拍／編輯' : '編輯'}</button></div>`);
     ov.addEventListener('click', e => { if (e.target.closest('[data-act=editItem],[data-act=editExpense],[data-act=arrived]')) ov.close(); });
   };
@@ -89,12 +89,12 @@
         { n: 'detail', l: '細節照片', t: 'media', capture: true },
         { n: 'date', l: '購買日期', t: 'date', half: true },
         { n: 'source', l: '購買來源', half: true },
-        ...(it.expenseId ? [{ n: 'lnk', t: 'html', l: '', html: `<p class="notice small">這件收藏品來自儲蓄紀錄，購買金額請在<button type="button" class="link" data-act="editExpense" data-id="${esc(it.expenseId)}">儲蓄紀錄</button>修改，避免重複計算。</p>` }] : [{ n: 'price', l: '購買價格（單價）', t: 'number', half: true }, { n: 'currency', l: '幣別', t: 'select', o: A.CURRENCIES, half: true }]),
+        ...(it.expenseId ? [{ n: 'lnk', t: 'html', l: '', html: `<p class="notice small">這件收藏品來自儲值紀錄，購買金額請在<button type="button" class="link" data-act="editExpense" data-id="${esc(it.expenseId)}">儲值紀錄</button>修改，避免重複計算。</p>` }] : [{ n: 'price', l: '購買價格（單價）', t: 'number', half: true }, { n: 'currency', l: '幣別', t: 'select', o: A.CURRENCIES, half: true }]),
         { n: 'rarity', l: '稀有程度', t: 'select', o: [['', '—'], ...RARITY], half: true },
         { n: 'cond', l: '保存狀況', t: 'select', o: [['', '—'], ...COND], half: true },
         { n: 'dup', l: '標記為重複收藏', t: 'check' },
         { n: 'note', l: '個人備註', t: 'textarea' },
-        ...(it.expenseId ? [] : [{ n: 'syncExp', l: '同步新增一筆儲蓄紀錄（避免重複輸入）', t: 'check' }])
+        ...(it.expenseId ? [] : [{ n: 'syncExp', l: '同步新增一筆儲值紀錄（避免重複輸入）', t: 'check' }])
       ],
       onSave: async v => {
         const sync = v.syncExp; delete v.syncExp;
@@ -102,27 +102,28 @@
         if (linked) { delete v.price; delete v.currency; }
         v.photoPending = !v.front || (v.front === it.tempImg && !!it.tempImg);
         if (v.photoPending && OWNED.includes(v.status) && (linked || sync) && !await A.ask('這件實體週邊還沒有實物正面照片，會先標成「待補照片」。要先儲存嗎？', '先儲存', false)) return false;
+        if (sync && v.price && !v.front && !['預購中', '運送中', '願望清單', '尚未收藏'].includes(v.status)) { A.toast('購買週邊至少要拍一張實物照片，才能同步新增儲值紀錄'); return false; }
         const rec = await A.save({ ...it, ...v, kind: 'item' });
         if (linked) {
           // keep the order's line in step with the collectible (amount stays on the order: no double counting)
-          const lines = (linked.lines || []).map(l => l.itemId === rec.id ? { ...l, name: v.name, colCatId: v.catId, memberId: v.memberId, qty: v.qty || 1, note: v.note, front: v.photoPending ? '' : v.front, back: v.back } : l);
+          const lines = (linked.lines || []).map(l => l.itemId === rec.id ? { ...l, name: v.name, colCatId: v.catId, memberId: v.memberId, qty: v.qty || 1, note: v.note, front: v.photoPending ? '' : v.front, back: v.back, detail: v.detail || [] } : l);
           const arrive = ['預購中', '運送中'].includes(v.status) ? v.status : '已到貨';
           await A.save({ ...linked, lines, arrive, photoPending: lines.some(l => !l.front), title: lines[0] ? lines[0].name + (lines.length > 1 ? ` 等 ${lines.length} 件` : '') : linked.title });
-          A.toast('已儲存，並同步更新儲蓄紀錄');
+          A.toast('已儲存，並同步更新儲值紀錄');
         } else if (sync && v.price) {
           const rate = A.settings().rates[v.currency] || 1, amount = v.price * (v.qty || 1);
           const st = { 預購中: 'preorder', 願望清單: 'wish', 尚未收藏: 'wish' }[v.status] || 'paid';
           const lid = A.rid('ln'), cat = expCatFor(A.catName(v.catId, 'colCats'));
           const ex = await A.save({ kind: 'expense', title: v.name, amount, currency: v.currency, rate, twd: Math.round(amount * rate * 100) / 100, date: v.date || A.today(), catId: cat, groupId: v.groupId, memberId: v.memberId, status: st, shop: v.source, logDay: A.today(), arrive: ['預購中', '運送中'].includes(v.status) ? v.status : '已到貨', photoPending: v.photoPending, lines: [{ lid, itemId: rec.id, name: v.name, colCatId: v.catId, memberId: v.memberId, qty: v.qty || 1, front: v.photoPending ? '' : v.front, back: v.back, detail: [], temp: '', note: v.note }] });
           await A.save({ ...rec, expenseId: ex.id, lineId: lid });
-          A.toast('已加入圖鑑，並同步新增儲蓄');
+          A.toast('已加入圖鑑，並同步新增儲值');
           A.dailyReward && setTimeout(A.dailyReward, 700);
         } else A.toast('已加入圖鑑');
       },
       onDelete: it.id ? async () => {
         const ex = it.expenseId && A.get(it.expenseId);
         if (ex) {
-          const both = await A.ask(`這件收藏品關聯儲蓄紀錄「${ex.title || ''}」（${A.money(ex.amount, ex.currency)}）。要連同儲蓄紀錄一起刪除嗎？選「取消」只刪除收藏品，儲蓄紀錄保留。`, '一起刪除');
+          const both = await A.ask(`這件收藏品關聯儲值紀錄「${ex.title || ''}」（${A.money(ex.amount, ex.currency)}）。要連同儲值紀錄一起刪除嗎？選「取消」只刪除收藏品，儲值紀錄保留。`, '一起刪除');
           if (both && (ex.lines || []).length <= 1) await A.del(ex.id);
           else { const lines = (ex.lines || []).filter(l => l.itemId !== it.id); await A.save({ ...ex, lines, photoPending: lines.some(l => !l.front) }); }
         }

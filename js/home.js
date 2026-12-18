@@ -30,8 +30,8 @@
   };
   A.revealTMI = (id, replay, fresh) => {
     const t = id && A.get(id);
-    if (!t) return A.sheet('今日 TMI', `<div class="empty">今天的儲蓄紀錄完成了！<br>不過 TMI 卡庫目前是空的。TMI 只收錄可查證的公開資訊，請到「TMI 圖鑑」新增附有來源的小知識，之後每天完成儲蓄紀錄就能抽一張。<br><button class="btn pri" data-act="nav" data-id="tmi">前往 TMI 圖鑑</button></div>`).addEventListener('click', e => e.target.closest('[data-act]') && A.closeTop());
-    const ov = A.sheet(fresh ? '今日儲蓄紀錄獎勵' : 'TMI 卡片', `<p class="muted small" style="text-align:center">${fresh ? '點擊卡片翻面' : ''}</p><div class="flip${fresh ? '' : ' open'}" id="flip" style="--ac:${esc(A.get(t.memberId)?.color || A.gColor(t.groupId))}"><div class="in"><div class="fc">TODAY'S<br>TMI</div><div class="bk ${skin()}">${cardBack(t, replay)}</div></div></div>
+    if (!t) return A.sheet('今日 TMI', `<div class="empty">今天的儲值紀錄完成了！<br>不過 TMI 卡庫目前是空的。TMI 只收錄可查證的公開資訊，請到「TMI 圖鑑」新增附有來源的小知識，之後每天完成儲值紀錄就能抽一張。<br><button class="btn pri" data-act="nav" data-id="tmi">前往 TMI 圖鑑</button></div>`).addEventListener('click', e => e.target.closest('[data-act]') && A.closeTop());
+    const ov = A.sheet(fresh ? '今日儲值紀錄獎勵' : 'TMI 卡片', `<p class="muted small" style="text-align:center">${fresh ? '點擊卡片翻面' : ''}</p><div class="flip${fresh ? '' : ' open'}" id="flip" style="--ac:${esc(A.get(t.memberId)?.color || A.gColor(t.groupId))}"><div class="in"><div class="fc">TODAY'S<br>TMI</div><div class="bk ${skin()}">${cardBack(t, replay)}</div></div></div>
       <div class="fbar" style="justify-content:center"><button class="btn" data-x="fav">${t.fav ? '取消收藏' : '♡ 加入最愛'}</button><button class="btn" data-x="share">複製分享文字</button></div>`);
     ov.querySelector('#flip').onclick = e => { if (!e.target.closest('a')) ov.querySelector('#flip').classList.add('open'); };
     ov.addEventListener('click', async e => {
@@ -42,35 +42,35 @@
   };
 
   /* ---------- home (reorderable modules) ---------- */
-  const MODS = [['kitty', '債債貓'], ['todaySpend', '今日儲蓄'], ['monthBudget', '本月儲蓄額度'], ['todayAct', '今日追星活動'], ['monthPlan', '本月追星計畫'], ['concert', '下一場演唱會倒數'], ['stamp', '最新護照印章'], ['tmi', '今日 TMI'], ['dm', '今日 DM 摘要'], ['song', '本週最愛歌曲'], ['diary', '最新拼貼日記'], ['item', '最新收藏品'], ['pending', '待付款・預購'], ['upcoming', '即將到來']];
+  const MODS = [['kitty', '債債貓'], ['todaySpend', '今日儲值'], ['monthBudget', '本月儲值額度'], ['todayAct', '今日追星活動'], ['monthPlan', '本月追星計畫'], ['concert', '下一場演唱會倒數'], ['stamp', '最新護照印章'], ['tmi', '今日 TMI'], ['dm', '今日 DM 摘要'], ['song', '本週最愛歌曲'], ['diary', '最新拼貼日記'], ['item', '最新收藏品'], ['pending', '待付款・預購'], ['upcoming', '即將到來']];
   A.HOME_MODS = MODS;
   const layout = () => { const L = A.settings().homeLayout || {}, keys = MODS.map(m => m[0]); const order = (L.order || []).filter(k => keys.includes(k)); keys.forEach(k => order.includes(k) || order.push(k)); return { order, hidden: L.hidden || [] }; };
   A.views.home = () => {
     const s = A.settings(), gid = A.cur(), g = A.get(gid), bias = gid !== 'all' ? A.bias(gid) : A.all('member').find(m => m.role === 'bias');
-    if (!A.groups().length) return `<div class="sec">${A.win('WELCOME.EXE', `<div class="hero"><div><div class="y2k" style="font-size:clamp(40px,9vw,76px);line-height:.95">IDOL<br>CREDITOR</div><p style="font:400 13px var(--pix);margin:8px 0 0">NO MONEY, STILL MEOW. ♡</p><p>偶像債權管理局局長債債貓，陪你儲蓄、計畫、收藏與記錄追星生活。愛情可以盲目，帳目必須清楚。</p></div><div>${A.kittyFig ? A.kittyFig({ state: { lv: 0, def: A.LV_KITTY[0] }, size: 220 }) : ''}</div></div>`, { id: 'welcome' })}</div>
-      <div class="grid sec">${A.win('從新增追星對象開始', `<p class="muted">團體、樂團、個人歌手或演員都可以，數量不限。每個團體都有自己的儲蓄、日記、收藏與活動空間。</p><button class="btn pri" data-act="editGroup">＋ 新增追星對象</button>`)}
+    if (!A.groups().length) return `<div class="sec">${A.win('WELCOME.EXE', `<div class="hero"><div><div class="y2k" style="font-size:clamp(40px,9vw,76px);line-height:.95">IDOL<br>CREDITOR</div><p style="font:400 13px var(--pix);margin:8px 0 0">NO MONEY, STILL MEOW. ♡</p><p>偶像債權管理局局長債債貓，陪你儲值、計畫、收藏與記錄追星生活。愛情可以盲目，帳目必須清楚。</p></div><div>${A.kittyFig ? A.kittyFig({ state: { lv: 0, def: A.LV_KITTY[0] }, size: 220 }) : ''}</div></div>`, { id: 'welcome' })}</div>
+      <div class="grid sec">${A.win('從新增追星對象開始', `<p class="muted">團體、樂團、個人歌手或演員都可以，數量不限。每個團體都有自己的儲值、日記、收藏與活動空間。</p><button class="btn pri" data-act="editGroup">＋ 新增追星對象</button>`)}
       ${A.win('想先看看長怎樣？', `<p class="muted">載入一組虛構的範例資料（會標示「範例」），隨時可以一鍵清除。</p><button class="btn" data-act="loadSample">載入範例資料</button>`)}</div>`;
     const edit = !!(A.ui.f.home || {}).edit, { order, hidden } = layout();
     const bs = A.budgetState(), now = new Date(); now.setHours(0, 0, 0, 0); const today = A.today(), ym = A.ym(today);
     const cov = g?.cover || s.homeCover;
     let h = `<div class="sec">${A.win(g ? g.name.toUpperCase() + '.EXE' : 'IDOL_CREDITOR.EXE', `<div class="hero">${cov ? `<img src="${A.blob(cov)}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.25;border-radius:4px">` : ''}<div style="position:relative"><div style="font:400 13px var(--pix)">${s.profile.name ? esc(s.profile.name) + "'S " : 'MY '}FAN ROOM ✦</div><div class="y2k" style="font-size:clamp(34px,7vw,64px);line-height:1;margin:6px 0">${esc(g ? g.name : 'Idol Creditor')}</div>${bias ? `<div class="row small">${A.av(bias)}<span>本命 <b>${esc(bias.name)}</b></span></div>` : '<div class="small">全部團體</div>'}</div>
-      <div style="position:relative;display:grid;gap:8px;justify-items:end"><div class="checker" style="width:100%;height:14px"></div><div class="row"><button class="btn pri" data-act="quickAdd">＋ 新增儲蓄</button><button class="btn" data-act="startMenu">所有功能</button></div><button class="link small" data-act="homeEdit">${edit ? '完成自訂' : '自訂首頁模組'}</button></div></div>`, { id: 'hero' })}</div>`;
+      <div style="position:relative;display:grid;gap:8px;justify-items:end"><div class="checker" style="width:100%;height:14px"></div><div class="row"><button class="btn pri" data-act="quickAdd">＋ 新增儲值</button><button class="btn" data-act="startMenu">所有功能</button></div><button class="link small" data-act="homeEdit">${edit ? '完成自訂' : '自訂首頁模組'}</button></div></div>`, { id: 'hero' })}</div>`;
     const rem = A.dueReminders().slice(0, 3);
     if (rem.length) h += `<div class="notice sec">${rem.map(r => `<div><b>提醒</b>　${esc(r.title)}・${A.fmtD(A.dstr(r.at))} ${A.pad(r.at.getHours())}:${A.pad(r.at.getMinutes())}（${A.cdText(r.at)}）</div>`).join('')}</div>`;
     const M = {
       kitty: () => A.kittyHome ? A.kittyHome() : ['', ''],
-      todaySpend: () => { const rows = A.scoped('expense').filter(e => A.isSpent(e) && e.date === today), t = rows.reduce((x, e) => x + A.expTWD(e), 0), zero = A.scoped('expense').some(e => e.zero && e.date === today); return [`<div class="big">${A.money(t)}</div><div class="muted small">${rows.length ? rows.length + ' 筆儲蓄' : zero ? '今天是零儲蓄日 ✦' : '今天還沒有儲蓄紀錄'}・連續紀錄 ${A.streak()} 天</div><div class="row" style="margin-top:8px"><button class="btn pri sm" data-act="quickAdd">新增儲蓄</button>${rows.length || zero ? '' : '<button class="btn sm" data-act="zeroDay">今日零儲蓄</button>'}</div>`, 'ledger'];},
-      monthBudget: () => [bs.b.m ? `<div class="big" style="color:${bs.mLeft < 0 ? 'var(--warn)' : 'inherit'}">${A.money(bs.mLeft)}</div><div class="muted small">剩餘儲蓄額度・本月儲蓄 ${A.money(bs.m)} / ${A.money(bs.b.m)}</div><div class="meter ${bs.mLeft < 0 ? 'over' : ''}" style="margin-top:8px"><i style="width:${Math.min(100, bs.m / bs.b.m * 100)}%"></i></div>` : `<div class="big">${A.money(bs.m)}</div><div class="muted small">本月儲蓄・尚未設定儲蓄預算</div><button class="link" data-act="editBudget" data-id="${esc(gid)}">設定儲蓄預算</button>`, 'ledger'],
+      todaySpend: () => { const rows = A.scoped('expense').filter(e => A.isSpent(e) && e.date === today), t = rows.reduce((x, e) => x + A.expTWD(e), 0), zero = A.scoped('expense').some(e => e.zero && e.date === today); return [`<div class="big">${A.money(t)}</div><div class="muted small">${rows.length ? rows.length + ' 筆儲值' : zero ? '今天是零儲值日 ✦' : '今天還沒有儲值紀錄'}・連續紀錄 ${A.streak()} 天</div><div class="row" style="margin-top:8px"><button class="btn pri sm" data-act="quickAdd">新增儲值</button>${rows.length || zero ? '' : '<button class="btn sm" data-act="zeroDay">今日零儲值</button>'}</div>`, 'ledger'];},
+      monthBudget: () => [bs.b.m ? `<div class="big" style="color:${bs.mLeft < 0 ? 'var(--warn)' : 'inherit'}">${A.money(bs.mLeft)}</div><div class="muted small">剩餘儲值額度・本月儲值 ${A.money(bs.m)} / ${A.money(bs.b.m)}</div><div class="meter ${bs.mLeft < 0 ? 'over' : ''}" style="margin-top:8px"><i style="width:${Math.min(100, bs.m / bs.b.m * 100)}%"></i></div>` : `<div class="big">${A.money(bs.m)}</div><div class="muted small">本月儲值・尚未設定儲值預算</div><button class="link" data-act="editBudget" data-id="${esc(gid)}">設定儲值預算</button>`, 'ledger'],
       todayAct: () => { const end = new Date(now); end.setDate(end.getDate() + 1); const occ = A.occurrences(now, end), td = A.scoped('todo').filter(t => t.date === today); return [(occ.map(A.occCard).join('') + td.map(t => `<div class="li" data-act="editTodo" data-id="${esc(t.id)}"><div class="t"><b style="${t.done ? 'text-decoration:line-through' : ''}">${esc(t.title)}</b><span class="muted small">${esc(t.time || '')} 待辦</span></div></div>`).join('')) || '<p class="muted small">今天沒有排定的追星活動</p>', 'plan'];},
       monthPlan: () => { const D = A.monthData(ym), p = A.get(`plan_${ym.replace('-', '')}_${gid}`) || {}, done = D.todos.filter(t => t.done).length; return [`${p.goal ? `<p style="font-family:var(--hand);margin:0 0 6px">♡ ${esc(p.goal)}</p>` : '<p class="muted small" style="margin:0 0 6px">還沒寫本月目標</p>'}<div class="small">待辦 ${done}/${D.todos.length}・演唱會 ${D.concerts.length}・公開活動 ${D.publicEv.length}・發行 ${D.releases.length}・生日 ${D.bdays.length}</div>${D.todos.length ? `<div class="meter" style="margin-top:8px"><i style="width:${done / D.todos.length * 100}%"></i></div>` : ''}`, 'plan'];},
       concert: () => { const nc = A.scoped('event').filter(e => /演唱會/.test(e.type) && A.parse(e.start) >= now).sort((a, b) => a.start.localeCompare(b.start))[0] || A.scoped('ticket').filter(t => A.parse(t.datetime) >= now).sort((a, b) => a.datetime.localeCompare(b.datetime))[0]; return [nc ? `<div class="tap" data-act="${nc.kind === 'event' ? 'showEvent' : 'showTicket'}" data-id="${esc(nc.id)}"><div class="big">${A.cdText(A.parse(nc.start || nc.datetime))}</div><div class="small">${esc(nc.title || nc.concert)}</div><div class="muted small">${A.fmtDT(nc.start || nc.datetime)}</div></div>` : '<p class="muted small">還沒有即將到來的演唱會</p>', 'events']; },
       stamp: () => { const p = A.scoped('passport').sort((a, b) => (b.date || '').localeCompare(a.date || ''))[0]; return [p ? `<div class="row tap" data-act="showStamp" data-id="${esc(p.id)}"><div style="width:84px">${A.stampSvg(p, 84)}</div><div><b>${esc(p.title)}</b><div class="muted small">${A.fmtD(p.date)}・${esc([p.city, A.countryName ? A.countryName(p.country) : p.country].filter(Boolean).join('・'))}</div><div class="small">共 ${A.scoped('passport').length} 枚印章</div></div></div>` : '<p class="muted small">參加活動後按「我參加了」，就會蓋上護照印章</p>', 'passport']; },
-      tmi: () => { const td = todayDoc(), t = td && A.get(td.tmiId); return [t ? `<div class="mini" data-act="openTMI" data-id="${esc(t.id)}" style="aspect-ratio:auto;min-height:110px"><b>${esc(A.get(t.memberId)?.name || A.gName(t.groupId))}</b><p>${esc(t.content)}</p></div>` : td ? '<p class="muted small">今天已儲蓄紀錄，但 TMI 卡庫沒有卡片。到圖鑑新增附來源的小知識吧。</p>' : '<p class="muted small">完成今天第一筆儲蓄紀錄（或記錄零儲蓄日）就能翻開一張 TMI 卡片。</p>', 'tmi']; },
+      tmi: () => { const td = todayDoc(), t = td && A.get(td.tmiId); return [t ? `<div class="mini" data-act="openTMI" data-id="${esc(t.id)}" style="aspect-ratio:auto;min-height:110px"><b>${esc(A.get(t.memberId)?.name || A.gName(t.groupId))}</b><p>${esc(t.content)}</p></div>` : td ? '<p class="muted small">今天已儲值紀錄，但 TMI 卡庫沒有卡片。到圖鑑新增附來源的小知識吧。</p>' : '<p class="muted small">完成今天第一筆儲值紀錄（或記錄零儲值日）就能翻開一張 TMI 卡片。</p>', 'tmi']; },
       dm: () => { const d = A.dmLatest && A.dmLatest(); return [A.settings().dmLock && !A.session.diaryUnlocked ? '<p class="muted small">DM 收藏已上鎖</p>' : d ? `<div class="tap" data-act="dmDay" data-id="${esc(d.id)}"><b>${esc(A.get(d.memberId)?.name || '')}</b> <span class="muted small">${A.fmtD(d.date)}${d.date === today ? '（今天）' : ''}・${d.count} 則</span><p class="small" style="margin:4px 0 0">${esc(d.summary ? (d.summary.topics || []).join('、') || d.summary.shared : '尚未產生摘要')}</p></div>` : '<p class="muted small">匯入自己訂閱的訊息後，會在這裡顯示每日摘要</p>', 'dm']; },
       song: () => { const w = A.get('wk_' + A.isoWeek().replace('-', '_')); return [w ? `<div class="tap" data-act="showWeekly" data-id="${esc(w.id)}">${A.songCardHtml(w)}</div>` : '<div class="row"><span class="disc"></span><div><b>本週還沒選歌</b><div class="muted small">週日晚上會提醒你</div></div></div><button class="btn sm" data-act="editWeekly" style="margin-top:8px">選本週最愛</button>', 'weekly']; },
       diary: () => { const d = A.scoped('diary').filter(x => !x.private || A.session.diaryUnlocked).sort((a, b) => (b.date || '').localeCompare(a.date || ''))[0]; return [d ? `<div class="row tap" data-act="openDiary" data-id="${esc(d.id)}">${d.pages ? A.diaryThumb(d) : ''}<div><b style="font-family:var(--hand);font-size:18px">${esc(d.title || '無標題')}</b><div class="muted small">${A.fmtD(d.date)}${d.draft ? '・草稿' : ''}</div></div></div>` : '<button class="btn sm" data-act="editDiary">＋ 新拼貼日記</button>', 'diary']; },
       item: () => { const its = A.scoped('item').sort((a, b) => (b.created || '').localeCompare(a.created || '')).slice(0, 5); return [its.length ? `<div class="scroll">${its.map(i => `<div class="pc" style="width:84px" data-act="showItem" data-id="${esc(i.id)}">${i.front ? `<img src="${A.blob(i.front)}" alt="">` : `<div class="ph">${esc(i.name)}</div>`}${i.photoPending ? '<span class="need">待補照片</span>' : ''}<div class="nm">${esc(i.name)}</div></div>`).join('')}</div>` : '<p class="muted small">還沒有收藏品</p>', 'collect']; },
-      pending: () => { const pend = A.scoped('expense').filter(e => ['unpaid', 'preorder'].includes(e.status)).sort((a, b) => (a.due || '9').localeCompare(b.due || '9')); return [pend.length ? `<div class="list">${pend.slice(0, 3).map(e => `<div class="li" data-act="editExpense" data-id="${esc(e.id)}"><div class="t"><b>${esc(e.title || A.catName(e.catId))}</b><span class="muted small">${A.PAY_STATUS[e.status]}${e.due ? '・期限 ' + A.fmtD(e.due) : ''}</span></div><div class="amt">${A.money(e.amount, e.currency)}</div></div>`).join('')}</div>` : '<p class="muted small">沒有待付款或預購中的儲蓄</p>', 'ledger']; },
+      pending: () => { const pend = A.scoped('expense').filter(e => ['unpaid', 'preorder'].includes(e.status)).sort((a, b) => (a.due || '9').localeCompare(b.due || '9')); return [pend.length ? `<div class="list">${pend.slice(0, 3).map(e => `<div class="li" data-act="editExpense" data-id="${esc(e.id)}"><div class="t"><b>${esc(e.title || A.catName(e.catId))}</b><span class="muted small">${A.PAY_STATUS[e.status]}${e.due ? '・期限 ' + A.fmtD(e.due) : ''}</span></div><div class="amt">${A.money(e.amount, e.currency)}</div></div>`).join('')}</div>` : '<p class="muted small">沒有待付款或預購中的儲值</p>', 'ledger']; },
       upcoming: () => { const end = new Date(now); end.setDate(end.getDate() + 60); return [`<div class="list">${A.occurrences(now, end).slice(0, 4).map(A.occCard).join('') || '<p class="muted small">60 天內沒有活動</p>'}</div>`, 'events']; }
     };
     const shown = order.filter(k => edit || !hidden.includes(k));
@@ -92,10 +92,10 @@
     const show = f.fav ? got.filter(t => t.fav) : got;
     return `<div class="sec"><div class="row"><h1>TMI 圖鑑</h1><span class="spacer"></span><button class="btn pri sm" data-act="editTMI">＋ 新增 TMI</button></div>
       <p class="notice small" style="margin-top:10px">TMI 只收錄可查證的公開資訊（官方訪談、節目發言、官方社群等），每張都需要附上來源與公開日期。本 App 不會自行產生藝人故事，也請勿收錄私人資訊或未經證實的傳聞。</p></div>
-      <div class="grid sm sec"><div class="card"><div class="muted small">已解鎖</div><div class="big">${got.length} / ${all.length}</div></div><div class="card"><div class="muted small">連續儲蓄紀錄</div><div class="big">${A.streak()} 天</div><div class="muted small">7 天解鎖閃粉卡面・30 天解鎖全息卡面</div></div>
+      <div class="grid sm sec"><div class="card"><div class="muted small">已解鎖</div><div class="big">${got.length} / ${all.length}</div></div><div class="card"><div class="muted small">連續儲值紀錄</div><div class="big">${A.streak()} 天</div><div class="muted small">7 天解鎖閃粉卡面・30 天解鎖全息卡面</div></div>
       <div class="card"><div class="muted small">抽卡模式</div><select class="btn" style="width:100%;margin-top:6px" data-chg="tmiMode" aria-label="抽卡模式"><option value="bias"${s.tmiMode === 'bias' ? ' selected' : ''}>本命優先</option><option value="all"${s.tmiMode === 'all' ? ' selected' : ''}>全團體隨機</option>${A.groups().map(g => `<option value="g:${esc(g.id)}"${s.tmiMode === 'group' && s.tmiGroup === g.id ? ' selected' : ''}>指定：${esc(g.name)}</option>`).join('')}</select></div></div>
       <div class="row">${A.seg('tmi', 'fav', [['', '全部已解鎖'], ['1', '我的最愛']], f.fav || '')}<span class="spacer"></span><button class="btn sm" data-act="tmiManage">管理卡庫（${all.length}）</button></div>
-      ${all.length ? `<div class="grid sm sec" style="grid-template-columns:repeat(auto-fill,minmax(130px,1fr))">${show.map(t => `<div class="mini" data-act="openTMI" data-id="${esc(t.id)}" style="border-color:${esc(A.get(t.memberId)?.color || A.gColor(t.groupId))}"><b>${esc(A.get(t.memberId)?.name || A.gName(t.groupId))}${t.fav ? ' ♡' : ''}</b><p>${esc(t.content)}</p>${t.status === 'sample' ? '<span class="sample">範例</span>' : ''}</div>`).join('')}${f.fav ? '' : Array.from({ length: Math.min(12, all.length - got.length) }, () => '<div class="mini lock" aria-label="未解鎖">?</div>').join('')}</div>` : A.empty('卡庫還是空的。新增你從官方來源看到的小知識，之後每天完成儲蓄紀錄就會解鎖一張。', 'editTMI', '＋ 新增 TMI')}`;
+      ${all.length ? `<div class="grid sm sec" style="grid-template-columns:repeat(auto-fill,minmax(130px,1fr))">${show.map(t => `<div class="mini" data-act="openTMI" data-id="${esc(t.id)}" style="border-color:${esc(A.get(t.memberId)?.color || A.gColor(t.groupId))}"><b>${esc(A.get(t.memberId)?.name || A.gName(t.groupId))}${t.fav ? ' ♡' : ''}</b><p>${esc(t.content)}</p>${t.status === 'sample' ? '<span class="sample">範例</span>' : ''}</div>`).join('')}${f.fav ? '' : Array.from({ length: Math.min(12, all.length - got.length) }, () => '<div class="mini lock" aria-label="未解鎖">?</div>').join('')}</div>` : A.empty('卡庫還是空的。新增你從官方來源看到的小知識，之後每天完成儲值紀錄就會解鎖一張。', 'editTMI', '＋ 新增 TMI')}`;
   };
   A.actions.tmiMode = v => v.startsWith('g:') ? A.setSettings({ tmiMode: 'group', tmiGroup: v.slice(2) }) : A.setSettings({ tmiMode: v });
   A.actions.tmiManage = () => {
@@ -118,7 +118,7 @@
         { n: 'publishedAt', l: '公開日期', t: 'date', req: true, half: true },
         { n: 'sourceUrl', l: '來源網址', t: 'url', ph: 'https://' }
       ],
-      onSave: async v => { if (v.sourceUrl && !A.safeUrl(v.sourceUrl)) { A.toast('來源網址請以 https:// 開頭'); return false; } await A.save({ ...t, ...v, kind: 'tmi' }); A.toast(t.id ? '已儲存' : '已加入卡庫，等待每日儲蓄紀錄解鎖'); },
+      onSave: async v => { if (v.sourceUrl && !A.safeUrl(v.sourceUrl)) { A.toast('來源網址請以 https:// 開頭'); return false; } await A.save({ ...t, ...v, kind: 'tmi' }); A.toast(t.id ? '已儲存' : '已加入卡庫，等待每日儲值紀錄解鎖'); },
       onDelete: t.id ? () => A.del(t.id) : null
     });
   };
@@ -131,12 +131,12 @@
     const prevYM = k => { const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - k); return A.ym(A.dstr(d)); };
     const first = [...A.logDays()].sort()[0], ms = A.maxStreak();
     return [
-      ['初', '第一筆儲蓄紀錄', '完成第一筆儲蓄紀錄', ex.length > 0, ''],
-      ['7', '連續紀錄七天', '連續 7 天完成儲蓄紀錄或零儲蓄日', ms >= 7, '解鎖閃粉 TMI 卡面'],
-      ['30', '連續紀錄三十天', '連續 30 天完成儲蓄紀錄', ms >= 30, '解鎖全息 TMI 卡面'],
-      ['理', '理性追星達人', '連續 3 個完整月份不超過儲蓄預算', [1, 2, 3].every(k => monthOK(prevYM(k))), '解鎖極簡票根標章'],
-      ['守', '本月預算守護者', '上個月儲蓄在儲蓄預算內', monthOK(prevYM(1)), ''],
-      ['零', '零儲蓄日達人', '累積 10 個零儲蓄日', ex.filter(e => e.zero).length >= 10, ''],
+      ['初', '第一筆儲值紀錄', '完成第一筆儲值紀錄', ex.length > 0, ''],
+      ['7', '連續紀錄七天', '連續 7 天完成儲值紀錄或零儲值日', ms >= 7, '解鎖閃粉 TMI 卡面'],
+      ['30', '連續紀錄三十天', '連續 30 天完成儲值紀錄', ms >= 30, '解鎖全息 TMI 卡面'],
+      ['理', '理性追星達人', '連續 3 個完整月份不超過儲值預算', [1, 2, 3].every(k => monthOK(prevYM(k))), '解鎖極簡票根標章'],
+      ['守', '本月預算守護者', '上個月儲值在儲值預算內', monthOK(prevYM(1)), ''],
+      ['零', '零儲值日達人', '累積 10 個零儲值日', ex.filter(e => e.zero).length >= 10, ''],
       ['票', '第一張演唱會票根', '建立第一張虛擬票根', A.all('ticket').length > 0, '解鎖全息票根'],
       ['日', '第一篇追星日記', '寫下第一篇日記', A.all('diary').length > 0, ''],
       ['卡', '小卡收藏家', '收藏 50 張小卡', cnt('小卡') >= 50, ''],
@@ -147,7 +147,7 @@
   };
   A.views.achievements = () => {
     const L = A.achList(), got = L.filter(a => a[3]).length;
-    return `<div class="sec"><h1>成就徽章</h1><p class="muted">已獲得 ${got} / ${L.length}。成就只看紀錄習慣與收藏回憶，不以儲蓄金額作為解鎖條件。</p></div>
+    return `<div class="sec"><h1>成就徽章</h1><p class="muted">已獲得 ${got} / ${L.length}。成就只看紀錄習慣與收藏回憶，不以儲值金額作為解鎖條件。</p></div>
       <div class="grid sm">${L.map(([ic, n, d, ok, rw]) => `<div class="card badge${ok ? '' : ' off'}"><div class="md">${ic}</div><b>${n}</b><span class="muted small">${d}</span>${rw ? `<span class="pill">${rw}</span>` : ''}</div>`).join('')}</div>`;
   };
 
@@ -162,7 +162,7 @@
         ${tile('plan', '每月追星計畫', '月曆、清單與手帳模式')}
                                 ${tile('kitty', '債債貓衣櫃', '換裝、狀態圖鑑、團體應援、預算提醒')}
         ${tile('achievements', '成就徽章', `${A.achList().filter(a => a[3]).length} 個已獲得`)}
-        ${tile('report', '儲蓄統計與年度報告', '團體儲蓄排行榜、成員儲蓄比例')}
+        ${tile('report', '儲值統計與年度報告', '團體儲值排行榜、成員儲值比例')}
         ${tile('settings', '設定', '主題、匯率、密碼、收藏類別、通知')}
         ${tile('data', '資料管理', '匯出、匯入、備份、範例資料')}
       </div>`;
@@ -185,12 +185,12 @@
         <label class="fld half"><span>介面風格</span><select data-chg="setSkin">${A.SKINS.map(([k, l]) => `<option value="${k}"${(s.skin || 'holo') === k ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select></label>
         <label class="fld half"><span>全部團體模式的主題色</span><input type="color" value="${esc(s.accent || '#e2798f')}" data-chg="setAccent"></label>
         <div class="fld"><span>首頁封面與背景</span><div class="row"><button type="button" class="btn sm" data-act="editLook">設定首頁封面／自訂背景</button></div><small class="hint">切換到團體時，會改用該團體的代表色、封面與背景。</small></div></form></div>
-      <div class="card sec"><h2>匯率</h2><p class="muted small">無法連線取得即時匯率，以下為可自行修改的參考匯率（1 單位外幣 = ? 台幣），新增儲蓄時會帶入；已記錄的儲蓄保留當時的原始幣別與匯率。</p>
+      <div class="card sec"><h2>匯率</h2><p class="muted small">無法連線取得即時匯率，以下為可自行修改的參考匯率（1 單位外幣 = ? 台幣），新增儲值時會帶入；已記錄的儲值保留當時的原始幣別與匯率。</p>
         <form class="f" id="rateForm" style="margin-top:8px">${A.CURRENCIES.filter(c => c !== 'TWD').map(c => `<label class="fld half"><span>${c}</span><input type="number" step="any" name="${c}" value="${esc(s.rates[c])}"></label>`).join('')}<div class="fbar"><button class="btn pri" data-act="saveRates">儲存匯率</button></div></form></div>
       <div class="card sec"><h2>隱私</h2><p class="muted small">私人日記與 DM 收藏可用 4 位數密碼上鎖。密碼只是畫面上鎖，不是加密。</p><div class="row" style="margin-top:8px"><button class="btn" data-act="setPin">${s.pinHash ? '變更' : '設定'}日記密碼</button>${s.pinHash ? '<button class="btn dan" data-act="clearPin">移除密碼</button>' : ''}</div></div>
       <div class="card sec"><h2>通知</h2><p class="muted small">網頁版無法在背景推播。App 開啟時會跳出提醒；若要手機準時提醒，請到「活動」把活動加入手機行事曆（含提醒設定）。</p><div class="row" style="margin-top:8px"><button class="btn" data-act="askNotify">允許瀏覽器通知</button><button class="btn" data-act="followSet">追蹤與預設提醒</button></div></div>
       <div class="card sec"><div class="sechd"><h2>收藏類別</h2><button class="link" data-act="addCat" data-id="colCats">＋ 新增</button></div>${A.catListHtml('colCats')}</div>
-      <div class="card sec"><div class="sechd"><h2>儲蓄類別</h2><button class="link" data-act="addCat" data-id="expCats">＋ 新增</button></div>${A.catListHtml('expCats')}</div>`;
+      <div class="card sec"><div class="sechd"><h2>儲值類別</h2><button class="link" data-act="addCat" data-id="expCats">＋ 新增</button></div>${A.catListHtml('expCats')}</div>`;
   };
   A.actions.setUI = v => A.setSettings({ ui: v });
   A.actions.setSkin = v => A.setSettings({ skin: v });
@@ -201,9 +201,9 @@
 
   /* ---------- data ---------- */
   A.views.data = () => `<div class="sec"><h1>資料管理</h1><p class="muted">${A.mode === 'cloud' ? '所有資料即時存到你的 claude.ai 帳號（雲端），登入同一帳號即可跨裝置同步；照片與影片存在本 App 的檔案空間。建議定期匯出備份檔。' : '目前資料和照片都存在這台裝置的瀏覽器，不會上傳到任何伺服器，朋友之間也互相看不到。換手機或清除瀏覽器資料前，請先按「完整備份」下載備份檔，到新手機再「匯入」即可還原（含照片）。'}</p></div>
-    <div class="grid"><div class="card"><h2>備份與匯出</h2><p class="muted small">完整備份為 JSON（含所有文字資料與照片檔案編號），儲蓄明細另可匯出 CSV 給試算表使用。</p><div class="row" style="margin-top:8px"><button class="btn pri" data-act="exportJSON">匯出完整備份</button><button class="btn" data-act="exportCSV">匯出儲蓄明細 CSV</button><button class="btn" data-act="exportICS">匯出活動 .ics</button></div></div>
+    <div class="grid"><div class="card"><h2>備份與匯出</h2><p class="muted small">完整備份為 JSON（含所有文字資料與照片檔案編號），儲值明細另可匯出 CSV 給試算表使用。</p><div class="row" style="margin-top:8px"><button class="btn pri" data-act="exportJSON">匯出完整備份</button><button class="btn" data-act="exportCSV">匯出儲值明細 CSV</button><button class="btn" data-act="exportICS">匯出活動 .ics</button></div></div>
     <div class="card"><h2>匯入</h2><p class="muted small">選擇先前匯出的備份檔。相同編號的資料會被覆蓋，其餘保留。</p><label class="btn" style="margin-top:8px">選擇備份檔<input type="file" accept="application/json,.json" data-chg="importJSON" hidden></label></div>
-    <div class="card"><h2>範例資料</h2><p class="muted small">虛構的範例團體、儲蓄紀錄、收藏、活動與 TMI，所有內容都標示為「範例」，不代表任何真實藝人。</p><div class="row" style="margin-top:8px"><button class="btn" data-act="loadSample">載入範例資料</button><button class="btn dan" data-act="clearSample">清除範例資料</button></div></div></div>
+    <div class="card"><h2>範例資料</h2><p class="muted small">虛構的範例團體、儲值紀錄、收藏、活動與 TMI，所有內容都標示為「範例」，不代表任何真實藝人。</p><div class="row" style="margin-top:8px"><button class="btn" data-act="loadSample">載入範例資料</button><button class="btn dan" data-act="clearSample">清除範例資料</button></div></div></div>
     <p class="muted small sec">共 ${A.docs.size} 筆資料。</p>`;
   A.actions.exportJSON = async () => {
     // 本機照片（local_）一起打包成 data URL，換手機時匯入即可還原

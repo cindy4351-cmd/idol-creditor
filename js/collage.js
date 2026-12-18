@@ -95,7 +95,7 @@
       case 'tmi': { const t = ref(el); return t ? scaled(el, `<div class="mini" style="width:150px;height:230px;cursor:default;background:#fff;color:#2a1f3d"><b>${esc(A.get(t.memberId)?.name || A.gName(t.groupId))}</b><p>${esc(t.content)}</p><small class="src">${esc(t.sourceName || '')}</small></div>`) : missing(); }
       case 'song': { const w = ref(el); return w ? scaled(el, A.songCardHtml(w, true)) : missing(); }
       case 'cover': { const s = ref(el); return s && s.cover ? `<img src="${A.blob(s.cover)}" alt="" style="border:2px solid #2a1f3d">` : missing('封面'); }
-      case 'spend': { const ym = el.ym || A.ym(A.today()), rows = A.all('expense').filter(e => A.isSpent(e) && A.ym(e.date) === ym && (!el.g || e.groupId === el.g)), tot = rows.reduce((s, e) => s + A.expTWD(e), 0); return scaled(el, `<div style="width:260px;height:150px;background:#fff;border:2px solid #2a1f3d;border-radius:8px;padding:12px;color:#2a1f3d;font-family:Noto Sans TC"><div style="font:400 12px Silkscreen">${esc(ym)} 儲蓄摘要</div><div style="font:400 40px VT323">${A.money(tot)}</div><div style="font-size:12px">${rows.length} 筆・最多：${esc(rows.sort((a, b) => A.expTWD(b) - A.expTWD(a))[0]?.title || '—')}</div></div>`); }
+      case 'spend': { const ym = el.ym || A.ym(A.today()), rows = A.all('expense').filter(e => A.isSpent(e) && A.ym(e.date) === ym && (!el.g || e.groupId === el.g)), tot = rows.reduce((s, e) => s + A.expTWD(e), 0); return scaled(el, `<div style="width:260px;height:150px;background:#fff;border:2px solid #2a1f3d;border-radius:8px;padding:12px;color:#2a1f3d;font-family:Noto Sans TC"><div style="font:400 12px Silkscreen">${esc(ym)} 儲值摘要</div><div style="font:400 40px VT323">${A.money(tot)}</div><div style="font-size:12px">${rows.length} 筆・最多：${esc(rows.sort((a, b) => A.expTWD(b) - A.expTWD(a))[0]?.title || '—')}</div></div>`); }
       case 'dm': { const d = ref(el); return d ? scaled(el, `<div style="width:300px;height:200px;background:#fff;border:2px solid #2a1f3d;border-radius:10px 10px 10px 2px;padding:12px;color:#2a1f3d;overflow:hidden;font-family:Noto Sans TC"><div style="font:400 12px Silkscreen">DM ${esc(d.date || '')}</div><b>${esc(A.get(d.memberId)?.name || '')}</b><p style="font-size:13px;margin:4px 0;font-family:var(--hand)">${esc((d.summary?.topics || []).join('、') || d.summary?.shared || '')}</p></div>`) : missing(); }
       default: return missing();
     }
@@ -191,7 +191,7 @@
 
   function drawTools() {
     const box = $('#cgTools'); if (!box) return;
-    const tabs = [['stk', '素材'], ['pd', '紙娃娃衣櫥'], ['doll', '紙娃娃'], ['add', '加入'], ['mine', '我的素材'], ['bg', '背景']];
+    const tabs = [['stk', '素材'], ['pd', '紙娃娃素材庫'], ['add', '加入'], ['mine', '我的素材'], ['bg', '背景']];
     const sel = cur().els.filter(e => E.sel.has(e.id));
     let body = '';
     if (E.tab === 'stk') body = STK_GROUPS.map(([g, ks]) => `<b class="small">${g}</b><div class="cg-lib" style="margin:6px 0 12px">${ks.map(k => `<button data-c="stk" data-k="${k}" aria-label="加入貼紙">${A.stickerHtml({ k, c: A.gColor(A.cur()) })}</button>`).join('')}</div>`).join('') + `<b class="small">文字</b><div class="row" style="margin-top:6px"><button class="btn sm" data-c="text" data-f="hand">手寫文字</button><button class="btn sm" data-c="text" data-f="bub">泡泡字</button><button class="btn sm" data-c="text" data-f="pix">像素字</button><button class="btn sm" data-c="text" data-f="date">日期標籤</button></div>`;
@@ -202,16 +202,12 @@
         body = `<div class="chips" style="margin-bottom:8px">${PD_CATS.map(([k, l]) => `<label><input type="radio" name="pdc" data-c="pdcat" data-v="${k}"${k === pc ? ' checked' : ''}>${l}<span class="muted">${PD.filter(x => x.c === k).length}</span></label>`).join('')}</div>
           <p class="muted small" style="margin:0 0 8px">點一下放進日記，可拖曳、縮放、旋轉疊在人物身上。</p><div class="cg-lib pdlib">${list.map(x => `<button data-c="pdadd" data-k="${esc(x.id)}" data-w="${x.w}" data-h="${x.h}" aria-label="加入${esc(PD_CATS.find(c => c[0] === x.c)[1])}素材">${A.stickerHtml({ k: 'pd:' + x.id })}</button>`).join('')}</div>`; }
     }
-    if (E.tab === 'doll') { const d = E.doll ||= { parts: { skin: 0, hair: 'twin', face: 'smile', outfit: 'stage', shoes: 'plat', hat: '', bag: 'heart', acc: 'clips', hold: 'stick' }, colors: { hair: '#6b3f2a', outfit: A.gColor(A.cur()) } };
-      body = `<div style="width:120px;margin:0 auto">${A.dollSvg(d.parts, d.colors)}</div><div class="row small" style="justify-content:center">${SKIN.map((c, i) => `<button class="btn sm" data-c="dskin" data-i="${i}" style="background:${c};width:36px;padding:0" aria-label="膚色 ${i + 1}">${d.parts.skin === i ? '✓' : ''}</button>`).join('')}<label>髮色 <input type="color" data-c2="hair" value="${esc(d.colors.hair)}"></label><label>服裝色 <input type="color" data-c2="outfit" value="${esc(d.colors.outfit)}"></label></div>
-        ${Object.entries(D).map(([part, opts]) => `<b class="small">${DOLL_LABEL[part]}</b><div class="dollpick" style="margin:4px 0 10px">${Object.entries(opts).map(([lab, v]) => `<button data-c="dpart" data-p="${part}" data-v="${v}" class="${(d.parts[part] || '') === v ? 'on' : ''}" title="${lab}"><span class="small">${lab}</span></button>`).join('')}</div>`).join('')}
-        <button class="btn pri" data-c="dadd" style="width:100%">${sel.length === 1 && sel[0].type === 'doll' ? '套用到選取的紙娃娃' : '把紙娃娃放進日記'}</button>`; }
     if (E.tab === 'add') {
       const ts = A.all('ticket'), ps = A.all('passport'), its = A.all('item').slice(-30).reverse(), tm = A.all('tmi').filter(t => t.unlockedAt), ws = A.all('weekly').sort((a, b) => (b.week || '').localeCompare(a.week || '')), songs = A.all('song').filter(s => s.cover), dms = A.all('dmday').filter(x => x.summary);
       const pick = (lab, type, arr, name) => `<label class="fld"><span>${lab}</span><select data-c3="${type}"><option value="">選擇…（${arr.length}）</option>${arr.map(x => `<option value="${esc(x.id)}">${esc(name(x))}</option>`).join('')}</select></label>`;
       body = `<div class="list"><label class="btn" style="width:100%">上傳照片或影片<input type="file" accept="image/*,video/mp4,video/webm,video/quicktime" multiple hidden data-c4="up"></label>
         ${pick('虛擬票根', 'ticket', ts, x => x.concert)}${pick('追星護照印章', 'stamp', ps, x => x.title)}${pick('收藏圖鑑商品照片', 'item', its, x => x.name)}${pick('每日 TMI 卡片', 'tmi', tm, x => (A.get(x.memberId)?.name || '') + '：' + x.content.slice(0, 16))}${pick('每週最愛歌曲卡片', 'song', ws, x => x.week + ' ' + A.songTitle(x))}${pick('音樂作品封面', 'cover', songs, x => x.title)}${pick('DM 每日摘要', 'dm', dms, x => x.date + ' ' + (A.get(x.memberId)?.name || ''))}
-        <button class="btn" data-c="spend">加入本月儲蓄摘要</button></div>`;
+        <button class="btn" data-c="spend">加入本月儲值摘要</button></div>`;
     }
     if (E.tab === 'mine') {
       const q = (E.mq || '').toLowerCase(), cat = E.mc || '';
@@ -234,10 +230,9 @@
         ${sel.length === 1 && o.type === 'text' ? `<label class="fld" style="margin-top:8px"><span>文字內容</span><textarea data-c8="text">${esc(o.text || '')}</textarea></label><div class="row"><select class="btn" data-c8="font" aria-label="字體">${[['hand', '手寫風'], ['bub', '泡泡字'], ['pix', '像素字'], ['sans', '一般']].map(([v, l]) => `<option value="${v}"${o.font === v ? ' selected' : ''}>${l}</option>`).join('')}</select><input type="number" class="btn" style="width:80px" data-c8="size" value="${+o.size || 24}" aria-label="字級"><input type="color" data-c8="color" value="${esc(o.color || '#2a1f3d')}" aria-label="文字顏色"><label class="small"><input type="checkbox" data-c8="bgOn"${o.bg ? ' checked' : ''}> 底色</label></div>` : ''}
         ${sel.length === 1 && o.type === 'image' ? `<div class="row" style="margin-top:8px"><select class="btn" data-c8="frame" aria-label="相框">${[['', '無相框'], ['polaroid', '拍立得'], ['round', '圓角白邊'], ['tape', '膠帶黏貼']].map(([v, l]) => `<option value="${v}"${(o.frame || '') === v ? ' selected' : ''}>${l}</option>`).join('')}</select><button class="btn sm" data-c="crop">裁切／去背</button><button class="btn sm" data-c="savemine">存到我的素材</button></div>` : ''}
         ${sel.length === 1 && o.type === 'sticker' && !o.asset ? `<label class="fld" style="margin-top:8px"><span>貼紙顏色</span><input type="color" data-c8="c" value="${esc(o.c || A.gColor(A.cur()))}"></label><div class="row">${A.members(A.cur()).slice(0, 8).map(m => `<button class="btn sm" data-c="setc" data-v="${esc(m.color || '')}" style="background:${esc(m.color || '')};color:#fff">${esc(m.name)}</button>`).join('')}</div>` : ''}
-        ${sel.length === 1 && o.type === 'doll' ? '<p class="small muted">到「紙娃娃」分頁換裝後按「套用」。</p>' : ''}`);
+        `);
     }
     box.innerHTML = `<div class="seg">${tabs.map(([k, l]) => `<button data-c="tab" data-v="${k}" class="${E.tab === k ? 'on' : ''}">${l}</button>`).join('')}</div>${A.win('素材庫', body)}${props}`;
-    if (E.tab === 'doll' && sel.length === 1 && sel[0].type === 'doll' && !E._dollLoaded) { E.doll = { parts: { ...sel[0].parts }, colors: { ...sel[0].colors } }; E._dollLoaded = sel[0].id; drawTools(); }
     bindTools(box);
   }
   const ACAT = { sticker: '貼紙', doll: '紙娃娃素材', bg: '手帳背景', photo: '照片' };
@@ -248,13 +243,11 @@
       if (t.dataset.c7) { if (!E._sl) { snap(); E._sl = 1; } sel.forEach(x => x[t.dataset.c7] = t.dataset.c7 === 'op' ? t.value / 100 : +t.value); t.previousElementSibling.textContent = t.dataset.c7 === 'op' ? `透明度 ${t.value}%` : `旋轉 ${t.value}°`; drawStage(); dirty(); }
       if (t.dataset.c8 === 'text') { if (!E._tx) { snap(); E._tx = 1; } sel[0].text = t.value; drawStage(); dirty(); }
       if (t.dataset.c5 === 'q') { E.mq = t.value; clearTimeout(E._qt); E._qt = setTimeout(() => { drawTools(); const i = box.querySelector('[data-c5=q]'); i && (i.focus(), i.setSelectionRange(i.value.length, i.value.length)); }, 300); }
-      if (t.dataset.c2) { E.doll.colors[t.dataset.c2] = t.value; }
     };
     box.onchange = async e => {
       const t = e.target, sel = cur().els.filter(x => E.sel.has(x.id)); E._sl = E._tx = 0;
       if (t.dataset.c8 && t.dataset.c8 !== 'text') { snap(); const k = t.dataset.c8; sel.forEach(x => { if (k === 'bgOn') x.bg = t.checked ? '#ffffffcc' : ''; else x[k] = k === 'size' ? +t.value : t.value; }); drawStage(); dirty(); }
       if (t.dataset.c5 === 'c') { E.mc = t.value; drawTools(); }
-      if (t.dataset.c2) drawTools();
       if (t.dataset.c6) { snap(); cur().bgColor = t.value; drawStage(); dirty(); }
       if (t.dataset.c3 && t.value) { snap(); const el = mk(t.dataset.c3, { ref: t.value }, cur()); cur().els.push(el); E.sel = new Set([el.id]); t.value = ''; drawStage(); drawTools(); dirty(); }
       if (t.dataset.c4) {
@@ -302,9 +295,6 @@
     if (c === 'stk') { snap(); const el = mk('sticker', { k: b.dataset.k, c: A.gColor(A.cur()) }, pg); if (/^tape|lace/.test(b.dataset.k)) { el.w = 200; el.h = 90; } pg.els.push(el); E.sel = new Set([el.id]); drawStage(); drawTools(); return dirty(); }
     if (c === 'text') { snap(); const f = b.dataset.f, el = mk('text', f === 'date' ? { text: A.fmtD(E.meta.date || A.today()), font: 'pix', size: 22, bg: '#ffffffcc', color: '#2a1f3d' } : { text: f === 'bub' ? 'LOVE!' : '在這裡寫下心情…', font: f, size: f === 'bub' ? 40 : 24, color: f === 'bub' ? '#ff5fae' : '#2a1f3d' }, pg); pg.els.push(el); E.sel = new Set([el.id]); drawStage(); drawTools(); return dirty(); }
     if (c === 'spend') { snap(); const el = mk('spend', { ym: A.ym(E.meta.date || A.today()), g: A.cur() !== 'all' ? A.cur() : '' }, pg); pg.els.push(el); E.sel = new Set([el.id]); drawStage(); drawTools(); return dirty(); }
-    if (c === 'dskin') { E.doll.parts.skin = +b.dataset.i; return drawTools(); }
-    if (c === 'dpart') { E.doll.parts[b.dataset.p] = b.dataset.v; return drawTools(); }
-    if (c === 'dadd') { snap(); const sel = pg.els.filter(x => E.sel.has(x.id)); if (sel.length === 1 && sel[0].type === 'doll') { sel[0].parts = { ...E.doll.parts }; sel[0].colors = { ...E.doll.colors }; } else { const el = mk('doll', { parts: { ...E.doll.parts }, colors: { ...E.doll.colors } }, pg); pg.els.push(el); E.sel = new Set([el.id]); } drawStage(); drawTools(); return dirty(); }
     if (c === 'useasset') { const a = A.get(b.dataset.id); if (!a) return; snap(); if (a.cat === 'bg') pg.bg = a.assetId; else { const el = mk('sticker', { asset: a.assetId }, pg); el.w = el.h = 160; pg.els.push(el); E.sel = new Set([el.id]); } drawStage(); drawTools(); return dirty(); }
     if (c === 'favasset') { const a = A.get(b.dataset.id); if (a) { await A.save({ ...a, fav: !a.fav }); drawTools(); } return; }
     if (c === 'upasset') return A.assetUpload(() => drawTools());

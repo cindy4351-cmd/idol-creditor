@@ -62,7 +62,7 @@
     if (!visible(d)) return A.actions.unlockDiary();
     const mem = (d.memberIds || []).map(A.get).filter(Boolean), L = d.links || {};
     const linkRow = (ids, fmt) => (ids || []).map(A.get).filter(Boolean).map(fmt).join('');
-    const links = linkRow(L.tickets, t => `<span class="pill" data-act="showTicket" data-id="${esc(t.id)}" style="cursor:pointer">票根・${esc(t.concert)}</span>`) + linkRow(L.items, i => `<span class="pill" data-act="showItem" data-id="${esc(i.id)}" style="cursor:pointer">收藏・${esc(i.name)}</span>`) + linkRow(L.expenses, e => `<span class="pill" data-act="editExpense" data-id="${esc(e.id)}" style="cursor:pointer">儲蓄・${esc(e.title || A.catName(e.catId))} ${A.money(e.amount, e.currency)}</span>`);
+    const links = linkRow(L.tickets, t => `<span class="pill" data-act="showTicket" data-id="${esc(t.id)}" style="cursor:pointer">票根・${esc(t.concert)}</span>`) + linkRow(L.items, i => `<span class="pill" data-act="showItem" data-id="${esc(i.id)}" style="cursor:pointer">收藏・${esc(i.name)}</span>`) + linkRow(L.expenses, e => `<span class="pill" data-act="editExpense" data-id="${esc(e.id)}" style="cursor:pointer">儲值・${esc(e.title || A.catName(e.catId))} ${A.money(e.amount, e.currency)}</span>`);
     const media = d.media || [];
     const ov = A.sheet(d.title || '日記', `<div class="dpage${d.font === 'hand' ? ' hand' : ''}" id="dpage" style="--ac:${esc(A.gColor(d.groupId))}">
       ${(d.stickers || []).map((s, i) => `<span class="stk ${esc(s.t)}" data-si="${i}" style="left:${+s.x}%;top:${+s.y}%;--rot:${+s.r || 0}deg">${esc(s.txt || '')}</span>`).join('')}
@@ -111,7 +111,7 @@
         { n: 'tags', l: '標籤', t: 'tags', ph: '用逗號或空格分隔', half: true },
         { n: 'lt', l: '連結演唱會票根', t: 'chips', o: A.all('ticket').map(x => [x.id, x.concert]) },
         { n: 'li', l: '連結收藏品', t: 'chips', o: A.all('item').slice(-40).map(x => [x.id, x.name]) },
-        { n: 'le', l: '連結儲蓄紀錄（最近 60 筆）', t: 'chips', o: exps.map(x => [x.id, `${A.fmtD(x.date)} ${x.title || A.catName(x.catId)}`]) },
+        { n: 'le', l: '連結儲值紀錄（最近 60 筆）', t: 'chips', o: exps.map(x => [x.id, `${A.fmtD(x.date)} ${x.title || A.catName(x.catId)}`]) },
         { n: 'private', l: '設為私人日記（需密碼解鎖）', t: 'check' }
       ],
       onSave: async v => {

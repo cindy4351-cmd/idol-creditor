@@ -6,7 +6,7 @@
 
   /* ---------- router ---------- */
   const TABS = { home: 'home', ledger: 'ledger', report: 'ledger', plan: 'plan', events: 'plan', archive: 'archive', collect: 'archive', tickets: 'archive', passport: 'archive', worldmap: 'archive', diary: 'archive', music: 'archive', weekly: 'archive', tmi: 'archive', dm: 'archive', museum: 'archive', seat: 'archive', me: 'me', kitty: 'me', achievements: 'me', groups: 'me', settings: 'me', data: 'me' };
-  A.SECTIONS = [['home', '首頁'], ['ledger', '儲蓄紀錄'], ['report', '儲蓄統計'], ['plan', '月度追星計畫'], ['events', '公開活動'], ['archive', '典藏'], ['collect', '週邊收藏圖鑑'], ['tickets', '演唱會票根'], ['seat', '3D 座位回憶'], ['passport', '追星護照'], ['worldmap', '追星世界地圖'], ['diary', '紙娃娃拼貼日記'], ['music', '音樂作品圖鑑'], ['weekly', '每週最愛歌曲'], ['tmi', 'TMI 圖鑑'], ['dm', 'DM 訊息收藏'], ['museum', '虛擬博物館'], ['kitty', '債債貓衣櫃'], ['achievements', '成就徽章'], ['groups', '團體與成員'], ['settings', '設定'], ['data', '資料管理']];
+  A.SECTIONS = [['home', '首頁'], ['ledger', '儲值紀錄'], ['report', '儲值統計'], ['plan', '月度追星計畫'], ['events', '公開活動'], ['archive', '典藏'], ['collect', '週邊收藏圖鑑'], ['tickets', '演唱會票根'], ['seat', '3D 座位回憶'], ['passport', '追星護照'], ['worldmap', '追星世界地圖'], ['diary', '紙娃娃拼貼日記'], ['music', '音樂作品圖鑑'], ['weekly', '每週最愛歌曲'], ['tmi', 'TMI 圖鑑'], ['dm', 'DM 訊息收藏'], ['museum', '虛擬博物館'], ['kitty', '債債貓衣櫃'], ['achievements', '成就徽章'], ['groups', '團體與成員'], ['settings', '設定'], ['data', '資料管理']];
   A.actions.startMenu = () => { const ov = A.sheet('start ▸ 所有功能', `<div class="grid sm desk">${A.SECTIONS.map(([k, l]) => `<a class="li" href="#${k}">${esc(l)}</a>`).join('')}</div>`); ov.addEventListener('click', e => e.target.closest('a') && ov.close()); };
   // window helper: title bar with a working minimise button
   A.win = (title, body, o = {}) => { const id = o.id || ''; let min = false; try { min = id && localStorage.getItem('fl.min.' + id) === '1'; } catch (e) {} return `<section class="win${min ? ' min' : ''}${o.cls ? ' ' + o.cls : ''}"${o.color ? ` style="--wc:${esc(o.color)}"` : ''}${id ? ` data-win="${esc(id)}"` : ''}><div class="wt"><span class="ti">${esc(title)}</span>${o.links || ''}${id ? `<button class="wb" data-act="winMin" data-id="${esc(id)}" aria-label="${min ? '展開' : '縮小'}視窗" title="${min ? '展開' : '縮小'}">${min ? '▢' : '_'}</button>` : ''}</div><div class="wb2">${body}</div></section>`; };
@@ -56,10 +56,10 @@
     try {
       const n0 = new Date(now); n0.setHours(0, 0, 0, 0); const end = new Date(n0); end.setDate(end.getDate() + 30);
       A.occurrences(n0, end).slice(0, 3).forEach(o => out.push(`<b>${A.cdText(o.at)}</b> ${esc(o.title)}`));
-      const bs = A.budgetState(); out.push(`<b>本月儲蓄</b> ${A.money(bs.m)}${bs.b.m ? `・剩餘儲蓄額度 ${A.money(bs.mLeft)}` : ''}`);
+      const bs = A.budgetState(); out.push(`<b>本月儲值</b> ${A.money(bs.m)}${bs.b.m ? `・剩餘儲值額度 ${A.money(bs.mLeft)}` : ''}`);
       const w = A.get('wk_' + (A.isoWeek ? A.isoWeek() : '').replace('-', '_')); if (w) out.push(`<b>THIS WEEK ♪</b> ${esc(A.songTitle(w))}`);
       const pend = A.scoped('item').filter(i => i.photoPending).length; if (pend) out.push(`<b>待補實物照片</b> ${pend} 件`);
-      if (!A.scoped('expense').some(e => e.date === today || e.logDay === today)) out.push('<b>今日儲蓄</b> 還沒紀錄喔');
+      if (!A.scoped('expense').some(e => e.date === today || e.logDay === today)) out.push('<b>今日儲值</b> 還沒紀錄喔');
     } catch (e) {}
     out.unshift('<b>IDOL CREDITOR</b> NO MONEY, STILL MEOW. 錢包空空，依然喵喵。');
     const h = out.map(x => `<span>${x}</span>`).join('');
@@ -229,7 +229,7 @@
   A.actions.pickGroup = () => {
     const gs = A.groups(), cur = A.cur();
     const ov = A.sheet('切換追星空間', `<div class="list">
-      <div class="li" data-g="all"><span class="av" style="--mc:#b9a7b3">全</span><div class="t"><b>全部團體</b><span class="muted small">統整所有資料與儲蓄總額</span></div>${cur === 'all' ? '<span class="pill">目前</span>' : ''}</div>
+      <div class="li" data-g="all"><span class="av" style="--mc:#b9a7b3">全</span><div class="t"><b>全部團體</b><span class="muted small">統整所有資料與儲值總額</span></div>${cur === 'all' ? '<span class="pill">目前</span>' : ''}</div>
       ${gs.map(g => `<div class="li" data-g="${esc(g.id)}"><span class="av" style="--mc:${esc(g.color)}">${g.cover ? `<img src="${A.blob(g.cover)}" alt="">` : esc(A.initials(g.name))}</span><div class="t"><b>${esc(g.name)}${g.fav ? ' ♡' : ''}</b><span class="muted small">${esc(g.type || '')}・${A.members(g.id).length} 位成員</span></div>${cur === g.id ? '<span class="pill">目前</span>' : ''}</div>`).join('')}
     </div><div class="fbar"><button class="btn" data-act="nav" data-id="groups">管理團體</button><button class="btn pri" data-act="editGroup">＋ 新增團體</button></div>`);
     ov.addEventListener('click', e => { const li = e.target.closest('[data-g]'); if (li) { A.setSettings({ currentGroup: li.dataset.g }); ov.close(); } if (e.target.closest('[data-act]')) ov.close(); });

@@ -79,7 +79,7 @@
         { n: 'moment', l: '最難忘的瞬間', t: 'textarea' },
         { n: 'review', l: '個人心得', t: 'textarea' },
         { n: 'setlist', l: '演出歌單（一行一首）', t: 'textarea' },
-        ...(t.id ? [] : [{ n: 'syncExp', l: '同步新增一筆「演唱會門票」儲蓄紀錄', t: 'check' }])
+        ...(t.id ? [] : [{ n: 'syncExp', l: '同步新增一筆「演唱會門票」儲值紀錄', t: 'check' }])
       ],
       onSave: async v => {
         const sync = v.syncExp; delete v.syncExp;

@@ -1,5 +1,5 @@
 /* 偶像債權人 Idol Creditor — 債債貓 Debt Kitty 吉祥物系統
-   Reads the 儲蓄紀錄 and budgets only; never writes 儲蓄 data. */
+   Reads the 儲值紀錄 and budgets only; never writes 儲值 data. */
 (function (A) {
   const { esc, $ } = A;
   const ROOT = 'mascot/debt-kitty/';
@@ -7,7 +7,7 @@
   const LV = [
     { lv: 0, key: 'idle', name: '待機中', file: 'base/idle', fx: 'none', anim: 'breathe' },
     { lv: 1, key: 'level1', name: 'Lv.1 富裕債權人', file: 'budget/level-01-rich', fx: 'coins', anim: 'sway' },
-    { lv: 2, key: 'level2', name: 'Lv.2 幸福儲蓄人', file: 'budget/level-02-happy', fx: 'hearts', anim: 'hop' },
+    { lv: 2, key: 'level2', name: 'Lv.2 幸福儲值人', file: 'budget/level-02-happy', fx: 'hearts', anim: 'hop' },
     { lv: 3, key: 'level3', name: 'Lv.3 理智保衛戰', file: 'budget/level-03-counting', fx: 'sweat', anim: 'shiver' },
     { lv: 4, key: 'level4', name: 'Lv.4 破產預警', file: 'budget/level-04-crying', fx: 'tears', anim: 'sob' },
     { lv: 5, key: 'level5', name: 'Lv.5 債權人覺醒', file: 'budget/level-05-creditor', fx: 'alert', anim: 'stomp' }];
@@ -128,7 +128,7 @@
     none: () => ''
   };
   function sprinkle(n, f) { return Array.from({ length: n }, (_, i) => f(i)).join(''); }
-  const BG = { checker: 'Y2K 格紋', holo: '全息雷射', stars: '四芒星夜空', concert: '演唱會燈光', receipt: '儲蓄收據', silver: '液態銀', none: '透明' };
+  const BG = { checker: 'Y2K 格紋', holo: '全息雷射', stars: '四芒星夜空', concert: '演唱會燈光', receipt: '儲值收據', silver: '液態銀', none: '透明' };
 
   /* ---------- wardrobe catalogue ---------- */
   const W = {
@@ -140,7 +140,7 @@
     stick: { l: '應援棒', o: [['', '不拿'], ['group', '團體應援色'], ['pink', '心動粉'], ['lav', '雷射紫'], ['silver', '液態銀']] },
     prop: { l: '手持道具', o: [['', '無'], ['photocard', '小卡'], ['album', '專輯'], ['ticket', '票根'], ['clipboard', '記事板'], ['wallet', '錢包'], ['camera', '相機']] },
     bg: { l: '背景', o: Object.entries(BG) },
-    fx: { l: '特效', o: [['auto', '依儲蓄狀態'], ['sparkle', '閃亮四芒星'], ['hearts', '粉色愛心'], ['coins', '金幣'], ['confetti', '彩帶'], ['none', '關閉']] },
+    fx: { l: '特效', o: [['auto', '依儲值狀態'], ['sparkle', '閃亮四芒星'], ['hearts', '粉色愛心'], ['coins', '金幣'], ['confetti', '彩帶'], ['none', '關閉']] },
     stamp: { l: '肉球印章', o: [['paw', '粉紅肉球'], ['lav', '雷射紫肉球'], ['silver', '液態銀肉球'], ['ink', '電子黑肉球']] }
   };
   const PRESET = [
@@ -302,7 +302,7 @@
       <p class="small muted" style="margin:0">${esc(name)}・${esc(s.ym.replace('-', ' 年 '))} 月・已${h.t === 120 ? '超過' : '達到'} ${h.t}%</p><h2 style="margin:4px 0">${esc(s.def.name)}</h2>
       <p style="font-family:var(--hand);font-size:18px;margin:6px 0">「${esc(A.kittyLine(s, h.gid))}」</p>
       <p style="margin:0">預算使用率 <b>${Math.round(s.usage)}%</b>・${s.left >= 0 ? `本月剩餘 <b>${A.money(s.left)}</b>` : `已超出 <b style="color:var(--warn)">${A.money(-s.left)}</b>`}</p></div></div>
-      <div class="fbar"><a class="btn" href="#plan" data-x="go">調整月計畫</a><a class="btn pri" href="#ledger" data-x="go">查看儲蓄紀錄</a></div>`);
+      <div class="fbar"><a class="btn" href="#plan" data-x="go">調整月計畫</a><a class="btn pri" href="#ledger" data-x="go">查看儲值紀錄</a></div>`);
     ov.addEventListener('click', e => { if (e.target.closest('[data-x=go]')) ov.close(); });
     chirp(660);
   }
@@ -316,8 +316,8 @@
     return [`<div class="khome"><div class="kstage" id="kStage">${A.kittyFig({ state: s, size: 210, mood, hot: true })}</div>
       <div class="kinfo"><div class="pill">${esc(mood.sleep ? '深夜睡覺中' : s.def.name)}</div>
         <p class="kline" id="kLine">「${esc(line)}」</p>
-        <div class="kstats"><div><small>本月累計儲蓄</small><b>${A.money(s.spent)}</b></div>${s.budget > 0 ? `<div><small>${s.left >= 0 ? '剩餘預算' : '超出預算'}</small><b style="${s.left < 0 ? 'color:var(--warn)' : ''}">${A.money(Math.abs(s.left))}</b></div><div><small>預算使用率</small><b>${Math.round(s.usage)}%</b></div>` : ''}</div>
-        ${s.budget > 0 ? `<div class="meter kmeter ${s.usage > 100 ? 'over' : ''}"><i style="width:${Math.min(100, s.usage)}%"></i>${[30, 75, 100].map(t => `<span style="left:${t}%"></span>`).join('')}</div>` : `<p class="small muted" style="margin:6px 0">${esc(gname)} 還沒有設定月預算，債債貓先待機。</p><button class="btn sm pri" data-act="editBudget" data-id="${esc(A.cur())}">設定儲蓄預算</button>`}
+        <div class="kstats"><div><small>本月累計儲值</small><b>${A.money(s.spent)}</b></div>${s.budget > 0 ? `<div><small>${s.left >= 0 ? '剩餘預算' : '超出預算'}</small><b style="${s.left < 0 ? 'color:var(--warn)' : ''}">${A.money(Math.abs(s.left))}</b></div><div><small>預算使用率</small><b>${Math.round(s.usage)}%</b></div>` : ''}</div>
+        ${s.budget > 0 ? `<div class="meter kmeter ${s.usage > 100 ? 'over' : ''}"><i style="width:${Math.min(100, s.usage)}%"></i>${[30, 75, 100].map(t => `<span style="left:${t}%"></span>`).join('')}</div>` : `<p class="small muted" style="margin:6px 0">${esc(gname)} 還沒有設定月預算，債債貓先待機。</p><button class="btn sm pri" data-act="editBudget" data-id="${esc(A.cur())}">設定儲值預算</button>`}
         ${g.biasName ? `<p class="small" style="margin:6px 0 0">本命：${esc(g.biasName)}</p>` : ''}
         <div class="row small" style="margin-top:8px"><button class="link" data-act="kittyLine">換一句</button><a href="#kitty">衣櫃與設定</a></div></div></div>`, 'kitty'];
   };
@@ -359,18 +359,18 @@
       const cat = f.cat || 'preset';
       const opts = cat === 'preset' ? PRESET.map(([k, l]) => `<button class="kopt${K.selected_outfit === k ? ' on' : ''}" data-act="kPreset" data-id="${k}">${A.kittyFig({ state: { ...st, lv: 0, def: LV[0] }, size: 84, acc: PRESET.find(p => p[0] === k)[2], still: true, fx: 'none' })}<span>${esc(l)}</span></button>`).join('')
         : W[cat].o.map(([v, l]) => `<button class="kopt${(acc[cat] || '') === v ? ' on' : ''}" data-act="kWear" data-id="${cat}:${esc(v)}">${optIcon(cat, v)}<span>${esc(l)}</span></button>`).join('');
-      h += `<div class="kwrap sec">${A.win('PREVIEW', `<div class="kprev">${A.kittyFig({ state: st, size: 260, hot: false })}</div><label class="fld"><span>預覽狀態（不影響實際判定）</span><select data-chg="filt" data-k="kitty.prev"><option value="auto"${prevLv === 'auto' ? ' selected' : ''}>依目前儲蓄狀態</option>${LV.map(l => `<option value="${l.lv}"${String(prevLv) === String(l.lv) ? ' selected' : ''}>${l.name}</option>`).join('')}</select></label><p class="small muted">造型與預算判定分開保存，換衣服不會改變儲蓄狀態。</p>`, { id: 'kPrev' })}
+      h += `<div class="kwrap sec">${A.win('PREVIEW', `<div class="kprev">${A.kittyFig({ state: st, size: 260, hot: false })}</div><label class="fld"><span>預覽狀態（不影響實際判定）</span><select data-chg="filt" data-k="kitty.prev"><option value="auto"${prevLv === 'auto' ? ' selected' : ''}>依目前儲值狀態</option>${LV.map(l => `<option value="${l.lv}"${String(prevLv) === String(l.lv) ? ' selected' : ''}>${l.name}</option>`).join('')}</select></label><p class="small muted">造型與預算判定分開保存，換衣服不會改變儲值狀態。</p>`, { id: 'kPrev' })}
         <div>${A.seg('kitty', 'cat', [['preset', '造型組合'], ...Object.entries(W).map(([k, x]) => [k, x.l])], cat)}<div class="kopts">${opts}</div>${cat !== 'preset' && cat !== 'bg' && cat !== 'fx' ? `<p class="small muted">「${esc(W[cat].l)}」也可在拼貼日記裡當作貼紙使用。</p>` : ''}</div></div>`;
     }
     if (tab === 'book') {
-      h += `<p class="muted small sec">所有狀態都可以免費預覽。狀態只依「本月累計儲蓄 ÷ 本月儲蓄預算」判定，不會因為高額儲蓄解鎖任何稀有造型。</p><div class="grid sm">${LV.map(l => `<div class="card kcard">${A.kittyFig({ state: { ...st, lv: l.lv, def: l }, size: 150, bg: 'none' })}<b>${esc(l.name)}</b><span class="small muted">${['未設定預算或預算為 0', '使用率未滿 30%', '30% 以上、未滿 75%', '75% 以上、未超過 100%', '超過 100%、未超過 120%', '超過 120%'][l.lv]}</span><p class="small" style="font-family:var(--hand)">「${esc(pick(LINES[l.key]))}」</p></div>`).join('')}
+      h += `<p class="muted small sec">所有狀態都可以免費預覽。狀態只依「本月累計儲值 ÷ 本月儲值預算」判定，不會因為高額儲值解鎖任何稀有造型。</p><div class="grid sm">${LV.map(l => `<div class="card kcard">${A.kittyFig({ state: { ...st, lv: l.lv, def: l }, size: 150, bg: 'none' })}<b>${esc(l.name)}</b><span class="small muted">${['未設定預算或預算為 0', '使用率未滿 30%', '30% 以上、未滿 75%', '75% 以上、未超過 100%', '超過 100%、未超過 120%', '超過 120%'][l.lv]}</span><p class="small" style="font-family:var(--hand)">「${esc(pick(LINES[l.key]))}」</p></div>`).join('')}
         <div class="card kcard">${A.kittyFig({ state: { ...st, lv: 0, def: LV[0] }, size: 150, mood: { sleep: true }, bg: 'none' })}<b>深夜睡覺</b><span class="small muted">00:00～05:00 開啟 App</span></div></div>
         <h2 class="sec">互動反應</h2><div class="grid sm">${Object.keys(REACT).filter(k => !['ear', 'tail'].includes(k)).map(k => `<button class="card kcard tap" data-act="kDemo" data-id="${k}">${A.kittyFig({ state: { ...st, lv: 0, def: LV[0] }, size: 96, react: REACT[k][0] || undefined, acc: REACT[k][3] || {}, fx: 'none', bg: 'none', still: true })}<span class="small">${esc((pick((LINES.react || {})[k]) || k).slice(0, 18))}</span></button>`).join('')}</div>
         <p class="muted small">目前互動反應使用基本立繪加上道具與動態效果；之後若在 interaction 資料夾加入專屬動畫圖，會自動改用新圖。</p>`;
     }
     if (tab === 'group') {
       const gs = A.groups();
-      h += gs.length ? `<p class="muted small sec">每個團體可以有自己的應援棒顏色、背景、本命稱呼與專屬台詞；債債貓本體不會改變。團體月預算在「儲蓄 › 儲蓄預算」設定。</p>${gs.map(g => { const c = K.groups[g.id] || {}; return `<div class="card sec row" style="border-left:6px solid ${esc(c.color || g.color)}">${A.kittyFig({ state: A.kittyState(g.id), size: 90, gid: g.id, still: true, acc: { stick: 'group' } })}<div style="flex:1"><b>${esc(g.name)}</b><div class="small muted">應援色 ${esc(c.color || g.color || '')}・背景 ${esc(BG[c.bg] || '跟隨衣櫃')}${c.biasName ? '・本命 ' + esc(c.biasName) : ''}・專屬台詞 ${(c.lines || []).length} 句</div><div class="small">本月 ${esc(A.kittyState(g.id).def.name)}・預算 ${A.budgetFor(g.id, A.ym(A.today())) ? A.money(A.budgetFor(g.id, A.ym(A.today()))) : '未設定'}</div></div><button class="btn sm" data-act="editBudget" data-id="${esc(g.id)}">團體月預算</button><button class="btn sm pri" data-act="kGroup" data-id="${esc(g.id)}">應援設定</button></div>`; }).join('')}` : A.empty('先新增追星對象，才能設定團體應援', 'editGroup', '＋ 新增追星對象');
+      h += gs.length ? `<p class="muted small sec">每個團體可以有自己的應援棒顏色、背景、本命稱呼與專屬台詞；債債貓本體不會改變。團體月預算在「儲值 › 儲值預算」設定。</p>${gs.map(g => { const c = K.groups[g.id] || {}; return `<div class="card sec row" style="border-left:6px solid ${esc(c.color || g.color)}">${A.kittyFig({ state: A.kittyState(g.id), size: 90, gid: g.id, still: true, acc: { stick: 'group' } })}<div style="flex:1"><b>${esc(g.name)}</b><div class="small muted">應援色 ${esc(c.color || g.color || '')}・背景 ${esc(BG[c.bg] || '跟隨衣櫃')}${c.biasName ? '・本命 ' + esc(c.biasName) : ''}・專屬台詞 ${(c.lines || []).length} 句</div><div class="small">本月 ${esc(A.kittyState(g.id).def.name)}・預算 ${A.budgetFor(g.id, A.ym(A.today())) ? A.money(A.budgetFor(g.id, A.ym(A.today()))) : '未設定'}</div></div><button class="btn sm" data-act="editBudget" data-id="${esc(g.id)}">團體月預算</button><button class="btn sm pri" data-act="kGroup" data-id="${esc(g.id)}">應援設定</button></div>`; }).join('')}` : A.empty('先新增追星對象，才能設定團體應援', 'editGroup', '＋ 新增追星對象');
     }
     if (tab === 'set') {
       const tog = (k, l, d) => `<label class="chk"><input type="checkbox" data-chg="kSet" data-k="${k}"${K[k] ? ' checked' : ''}> ${l}${d ? `<small class="muted">　${d}</small>` : ''}</label>`;
@@ -422,13 +422,13 @@
     const $$m = v => opt.hide ? '＊＊＊' : A.money(v);
     return `<div class="kyear" id="kYear"><div class="kyh"><div><div style="font:400 13px var(--pix)">DEBT KITTY ANNUAL REPORT</div><div class="y2k" style="font-size:34px">${esc(y)} 債債貓年度財務報告</div><div class="small">${esc(gid === 'all' ? '全部團體' : (opt.hideG ? '我的追星對象' : A.gName(gid)))}・NO MONEY, STILL MEOW.</div></div>${A.kittyFig({ state: ms.find(m => m.ym === cur) || ms[11], size: 120, still: true, bg: 'none' })}</div>
       <div class="kmonths">${ms.map(m => `<div class="${m.future ? 'fut' : ''}"><img src="${A.kittySrc(m.def.file, true)}" alt="${esc(m.def.name)}"><b>${+m.ym.slice(5)} 月</b><small>${m.future ? '—' : m.usage == null ? '未設預算' : Math.round(m.usage) + '%'}</small></div>`).join('')}</div>
-      <div class="kys"><div><small>年度儲蓄總額</small><b>${$$m(total)}</b></div><div><small>預算達成</small><b>${ok.length} / ${withB.length} 個月</b></div><div><small>最成功的預算月份</small><b>${best ? +best.ym.slice(5) + ' 月（' + Math.round(best.usage) + '%）' : '—'}</b></div><div><small>收藏週邊</small><b>${items} 件</b></div><div><small>演唱會參與</small><b>${concerts} 場</b></div><div><small>追星護照</small><b>${pps.length} 枚印章</b></div><div><small>年度最愛歌曲</small><b>${fav ? esc(A.songTitle(fav)) : '—'}</b></div></div>
+      <div class="kys"><div><small>年度儲值總額</small><b>${$$m(total)}</b></div><div><small>預算達成</small><b>${ok.length} / ${withB.length} 個月</b></div><div><small>最成功的預算月份</small><b>${best ? +best.ym.slice(5) + ' 月（' + Math.round(best.usage) + '%）' : '—'}</b></div><div><small>收藏週邊</small><b>${items} 件</b></div><div><small>演唱會參與</small><b>${concerts} 場</b></div><div><small>追星護照</small><b>${pps.length} 枚印章</b></div><div><small>年度最愛歌曲</small><b>${fav ? esc(A.songTitle(fav)) : '—'}</b></div></div>
       ${byG.length && !opt.hideG ? `<div class="kyg">${byG.map(x => `<div class="bar"><span>${esc(x.l)}</span><div class="tr"><div class="fl" style="width:${x.v / byG[0].v * 100}%;--c:${esc(x.c || pink)}"></div></div><b>${opt.hide ? Math.round(x.v / total * 100) + '%' : A.money(x.v)}</b></div>`).join('')}</div>` : ''}
       <div class="kyfoot">愛情可以盲目，帳目必須清楚。　— 偶像債權管理局局長 債債貓</div></div>`;
   };
   A.actions.kittyYearShare = y => {
     let hide = false, hideG = false;
-    const ov = A.sheet('分享年度財務報告', `<div class="row small" style="margin-bottom:10px"><label class="chk"><input type="checkbox" id="kyHide"> 隱藏儲蓄金額</label><label class="chk"><input type="checkbox" id="kyHideG"> 隱藏團體名稱</label></div><div id="kyPrev"></div><div class="fbar"><button class="btn pri" id="kyGo">下載分享圖片</button></div>`);
+    const ov = A.sheet('分享年度財務報告', `<div class="row small" style="margin-bottom:10px"><label class="chk"><input type="checkbox" id="kyHide"> 隱藏儲值金額</label><label class="chk"><input type="checkbox" id="kyHideG"> 隱藏團體名稱</label></div><div id="kyPrev"></div><div class="fbar"><button class="btn pri" id="kyGo">下載分享圖片</button></div>`);
     ov.querySelector('.sheet').classList.add('wide');
     const draw = () => { ov.querySelector('#kyPrev').innerHTML = A.kittyYearHtml(y, { hide, hideG }); };
     draw();
