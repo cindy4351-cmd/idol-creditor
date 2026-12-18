@@ -190,3 +190,12 @@ body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;bac
 .pdlib{grid-template-columns:repeat(3,minmax(0,1fr));max-height:min(56vh,520px);overflow:auto;padding:2px}
 .pdlib button{background:repeating-conic-gradient(color-mix(in srgb,var(--line) 40%,transparent) 0 25%,transparent 0 50%) 0 0/14px 14px,var(--field)}
 .pdlib button:hover{outline:2px solid var(--st2);transform:rotate(-2deg)}
+/* ---- 世界地圖放大 ---- */
+.map path{cursor:pointer;vector-effect:non-scaling-stroke}
+.map path:hover{filter:brightness(1.08)}
+.map path.sel{fill:#ffe14d;stroke:#2a1f3d;stroke-width:1.5}
+.map circle{vector-effect:non-scaling-stroke}
+.map .wmdot.dim{opacity:.35}
+.map text{fill:#18181f;paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round;vector-effect:non-scaling-stroke;font-weight:700;pointer-events:none}
+.map svg{transition:none}
+.map.zoom circle{fill:#ff69b4}

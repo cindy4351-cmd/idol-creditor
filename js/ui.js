@@ -128,6 +128,7 @@
       case 'select': return `<label class="${cls}">${lab}<select id="${id}" name="${f.n}"${req}>${optHtml(f.o, v)}</select>${hint}</label>`;
       case 'check': return `<label class="${cls} chk"><input type="checkbox" id="${id}" name="${f.n}"${v ? ' checked' : ''}> ${esc(f.l)}</label>`;
       case 'chips': { const vs = new Set(v || []); return `<div class="${cls}">${lab}<div class="chips" data-chips="${f.n}">${f.o.map(x => { const [val, l, g] = Array.isArray(x) ? x : [x, x]; return `<label${g ? ` data-g="${esc(g)}"` : ''}><input type="checkbox" value="${esc(val)}"${vs.has(val) ? ' checked' : ''}>${esc(l)}</label>`; }).join('') || '<span class="muted small">尚無選項</span>'}</div>${hint}</div>`; }
+      case 'groups': { const vs = new Set(v || []); return `<div class="${cls}">${lab}<div class="chips" data-gchips="1">${A.groups().map(g => `<label><input type="checkbox" value="${esc(g.id)}"${vs.has(g.id) ? ' checked' : ''}>${esc(g.name)}</label>`).join('') || '<span class="muted small">尚無團體</span>'}</div>${hint || '<small class="hint">聯合演出或拼盤活動可以勾選多個團體</small>'}</div>`; }
       case 'rating': return `<div class="${cls}">${lab}<div class="stars" data-stars="${f.n}" data-v="${Number(v) || 0}">${[1, 2, 3, 4, 5].map(i => `<button type="button" class="${i <= (v || 0) ? 'on' : ''}" data-s="${i}" aria-label="${i} 星">★</button>`).join('')}</div></div>`;
       case 'media': case 'image': F.media[f.n] = (f.t === 'image' ? (v ? [{ id: v, type: 'image' }] : []) : (v || [])).slice(); return `<div class="${cls}"${f.id ? ` id="${f.id}"` : ''}>${lab}<div class="media" data-media="${f.n}" data-single="${f.t === 'image' ? 1 : ''}" data-accept="${f.accept || 'image/*'}"${f.capture ? ' data-capture="1"' : ''}></div>${hint}${A.canUpload() ? '' : '<small class="hint">此檢視目前無法上傳檔案（需登入並擁有編輯權限）。</small>'}</div>`;
       case 'color': return `<label class="${cls}">${lab}<input type="color" id="${id}" name="${f.n}" value="${esc(v || f.def || '#e2798f')}">${hint}</label>`;
@@ -148,14 +149,16 @@
   // A.form({title, fields, values, onSave, onDelete, key})
   A.form = cfg => {
     const F = { media: {} }, v = cfg.values || {};
-    const body = `<form class="f" novalidate>${cfg.top || ''}${cfg.fields.map(f => fieldHtml(f, v[f.n] ?? f.def, F)).join('')}<div class="fbar">${cfg.onDelete ? '<button type="button" class="btn dan" data-fdel>刪除</button>' : ''}<button type="button" class="btn" data-fcancel>取消</button><button class="btn pri" type="submit">${esc(cfg.ok || '儲存')}</button></div></form>`;
+    const body = `<form class="f" novalidate>${cfg.top || ''}${cfg.fields.map(f => fieldHtml(f, f.t === 'groups' ? A.gIds(v) : (v[f.n] ?? f.def), F)).join('')}<div class="fbar">${cfg.onDelete ? '<button type="button" class="btn dan" data-fdel>刪除</button>' : ''}<button type="button" class="btn" data-fcancel>取消</button><button class="btn pri" type="submit">${esc(cfg.ok || '儲存')}</button></div></form>`;
     const ov = A.sheet(cfg.title, body);
     const form = ov.querySelector('form');
     $$('[data-media]', form).forEach(b => drawMedia(b, F));
     // group -> member filtering
     const gsel = form.querySelector('[name=groupId]');
-    const filt = () => { const g = gsel ? gsel.value : ''; $$('[data-g]', form).forEach(o => { const hide = g && o.dataset.g !== g; o.hidden = hide; if (o.tagName === 'OPTION' && hide && o.selected) o.parentElement.value = ''; }); };
+    const gch = form.querySelector('[data-gchips]');
+    const filt = () => { const gs = gsel ? (gsel.value ? [gsel.value] : []) : gch ? $$('input:checked', gch).map(i => i.value) : []; $$('[data-g]', form).forEach(o => { const hide = gs.length > 0 && !gs.includes(o.dataset.g); o.hidden = hide; if (o.tagName === 'OPTION' && hide && o.selected) o.parentElement.value = ''; }); };
     if (gsel) { gsel.addEventListener('change', filt); filt(); }
+    if (gch) { gch.addEventListener('change', filt); filt(); }
     form.addEventListener('click', async e => {
       const s = e.target.closest('[data-s]');
       if (s) { const box = s.parentElement, val = +s.dataset.s === +box.dataset.v ? 0 : +s.dataset.s; box.dataset.v = val; $$('button', box).forEach(b => b.classList.toggle('on', +b.dataset.s <= val)); }
@@ -175,7 +178,8 @@
       const out = {};
       cfg.fields.forEach(f => {
         if (f.t === 'html') return;
-        if (f.t === 'chips') out[f.n] = $$(`[data-chips="${f.n}"] input:checked`, form).filter(i => !i.closest('[hidden]')).map(i => i.value);
+        if (f.t === 'groups') { out.groupIds = gch ? $$('input:checked', gch).map(i => i.value) : []; out.groupId = out.groupIds[0] || ''; }
+        else if (f.t === 'chips') out[f.n] = $$(`[data-chips="${f.n}"] input:checked`, form).filter(i => !i.closest('[hidden]')).map(i => i.value);
         else if (f.t === 'rating') out[f.n] = +form.querySelector(`[data-stars="${f.n}"]`).dataset.v || 0;
         else if (f.t === 'media') out[f.n] = F.media[f.n];
         else if (f.t === 'image') out[f.n] = F.media[f.n][0]?.id || '';

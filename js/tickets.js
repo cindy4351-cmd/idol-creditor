@@ -8,7 +8,7 @@
     const serial = (t.id || 'TICKET').slice(-6).toUpperCase();
     return `<div class="tk ${esc(t.style || 'retro')}" style="--tc:${esc(tColor(t))}${t.bgImage ? `;--tbg:linear-gradient(rgb(255 255 255/.78),rgb(255 255 255/.78)),url('${A.blob(t.bgImage)}')` : ''}" data-act="showTicket" data-id="${esc(t.id)}">
       <div class="main"><div class="tn">${esc(t.headline || 'ADMIT ONE ・ MEMORIAL TICKET')}</div>
-        <h3>${esc(t.concert || '演唱會')}</h3><div class="small">${esc([A.gName(t.groupId), t.tour].filter(Boolean).join('｜'))}</div>
+        <h3>${esc(t.concert || '演唱會')}</h3><div class="small">${esc([A.gNames(t), t.tour].filter(Boolean).join('｜'))}</div>
         <div class="meta"><div>日期<b>${d ? `${d.getFullYear()}.${A.pad(d.getMonth() + 1)}.${A.pad(d.getDate())}` : '—'}</b></div><div>開演<b>${d && /T/.test(t.datetime) ? A.pad(d.getHours()) + ':' + A.pad(d.getMinutes()) : '—'}</b></div><div>城市<b>${esc(t.city || '—')}</b></div><div>場館<b style="font-size:13px;font-family:inherit">${esc(t.venue || '—')}</b></div></div>
         <div class="note">${esc(t.footnote || '本票根為個人紀念收藏，不具實際入場效力')}</div></div>
       <div class="stub"><div class="small">${esc(t.area || 'AREA')}${t.floor ? ' ・' + esc(t.floor) : ''}</div><div><div class="small">ROW ${esc(t.row || '-')}</div><div class="seatno">${esc(t.seat || '—')}</div></div><div><div class="bc"></div><div class="small" style="margin-top:4px;font-family:var(--num)">No.${esc(t.entryNo || serial)}</div></div></div></div>`;
@@ -59,7 +59,7 @@
         { n: 'concert', l: '演唱會名稱', req: true },
         { n: 'tour', l: '巡演名稱', half: true },
         { n: 'datetime', l: '日期及時間', t: 'datetime', half: true },
-        { n: 'groupId', l: '演出團體', t: 'select', o: A.groupOpts(), half: true },
+        { n: 'groupIds', l: '演出團體（可複選）', t: 'groups' },
         { n: 'memberIds', l: '演出成員', t: 'chips', o: A.members().map(m => [m.id, m.name, m.groupId]) },
         { n: 'country', l: '國家', half: true }, { n: 'city', l: '城市', half: true },
         { n: 'venue', l: '演出場館', list: [...new Set(A.all('ticket').map(x => x.venue).filter(Boolean))] },
@@ -87,7 +87,7 @@
         if (ppLink && A.get(ppLink)) await A.save({ ...A.get(ppLink), ticketId: rec.id });
         if (sync && v.price) {
           const rate = A.settings().rates[v.currency] || 1, cat = A.settings().expCats.find(c => c.name === '演唱會門票')?.id;
-          await A.save({ kind: 'expense', title: v.concert + ' 門票', amount: v.price, currency: v.currency, rate, twd: Math.round(v.price * rate * 100) / 100, date: (v.datetime || A.today()).slice(0, 10), catId: cat, groupId: v.groupId, status: 'paid', ticketId: rec.id, logDay: A.today() });
+          await A.save({ kind: 'expense', title: v.concert + ' 門票', amount: v.price, currency: v.currency, rate, twd: Math.round(v.price * rate * 100) / 100, date: (v.datetime || A.today()).slice(0, 10), catId: cat, groupId: v.groupId, groupIds: v.groupIds, status: 'paid', ticketId: rec.id, logDay: A.today() });
           A.dailyReward && setTimeout(A.dailyReward, 700);
         }
         A.toast('票根已收進收藏冊');

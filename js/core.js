@@ -78,6 +78,8 @@ window.App = (function () {
   A.groups = () => A.all('group').sort((a, b) => (a.order ?? 0) - (b.order ?? 0) || (a.created || '').localeCompare(b.created || ''));
   A.members = gid => A.all('member').filter(m => !gid || gid === 'all' || m.groupId === gid).sort((a, b) => (a.order ?? 0) - (b.order ?? 0) || (a.created || '').localeCompare(b.created || ''));
   A.gName = id => A.get(id)?.name || '';
+  A.gIds = r => r && Array.isArray(r.groupIds) && r.groupIds.length ? r.groupIds : r && r.groupId ? [r.groupId] : [];
+  A.gNames = r => A.gIds(r).map(A.gName).filter(Boolean).join('、');
   A.gColor = id => A.get(id)?.color || '#e2798f';
   A.catName = (id, which = 'expCats') => A.settings()[which].find(c => c.id === id)?.name || '未分類';
   A.toTWD = (amt, cur) => Math.round(Number(amt || 0) * (A.settings().rates[cur] ?? 1) * 100) / 100;

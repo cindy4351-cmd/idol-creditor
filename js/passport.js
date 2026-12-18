@@ -64,10 +64,10 @@
       onSave: async v => {
         const id = A.ppIdFor(key), old = A.get(id) || {};
         let ticketId = v.ticket && v.ticket !== 'new' ? v.ticket : old.ticketId || '';
-        const pp = await A.save({ ...old, kind: 'passport', title: rec.title, date: v.date, type: t === 'ev' ? rec.type : (rec.cat || '追星活動'), groupId: rec.groupId || '', memberIds: rec.memberIds || (rec.memberId ? [rec.memberId] : []), country: v.country, city: v.city, place: v.place, note: v.note, srcKey: key, ticketId }, id);
+        const pp = await A.save({ ...old, kind: 'passport', title: rec.title, date: v.date, type: t === 'ev' ? rec.type : (rec.cat || '追星活動'), groupId: rec.groupId || '', groupIds: A.gIds(rec), memberIds: rec.memberIds || (rec.memberId ? [rec.memberId] : []), country: v.country, city: v.city, place: v.place, note: v.note, srcKey: key, ticketId }, id);
         await A.save({ ...A.get(rec.id), done: true, attended: true, passportId: id });
         A.toast('已蓋上紀念印章');
-        if (v.ticket === 'new') setTimeout(() => A.editors.ticket(null, { concert: rec.title, groupId: rec.groupId, memberIds: rec.memberIds, datetime: when, venue: v.place, city: v.city, country: A.countryName(v.country), _pp: id }), 300);
+        if (v.ticket === 'new') setTimeout(() => A.editors.ticket(null, { concert: rec.title, groupId: rec.groupId, groupIds: A.gIds(rec), memberIds: rec.memberIds, datetime: when, venue: v.place, city: v.city, country: A.countryName(v.country), _pp: id }), 300);
         else if (v.diary) setTimeout(() => A.newCollageFrom && A.newCollageFrom({ title: rec.title, date: v.date, groupId: rec.groupId, add: [{ type: 'stamp', ref: pp.id }, ...(ticketId ? [{ type: 'ticket', ref: ticketId }] : [])] }), 300);
       }
     });
@@ -91,7 +91,7 @@
     const tk = A.get(p.ticketId), di = A.all('diary').filter(d => JSON.stringify(d.pages || []).includes(p.id) || (d.links?.stamps || []).includes(p.id));
     const src = p.srcKey && A.get(p.srcKey.split(':')[1]);
     const ov = A.sheet('紀念印章', `<div style="max-width:240px;margin:0 auto">${A.stampSvg(p, 240)}</div>
-      <div class="grid sm sec">${[['活動', p.title], ['類型', p.type], ['日期', A.fmtD(p.date)], ['地點', [A.countryName(p.country), p.city, p.place].filter(Boolean).join(' ')], ['團體', A.gName(p.groupId)], ['成員', (p.memberIds || []).map(m => A.get(m)?.name).filter(Boolean).join('、')]].filter(x => x[1]).map(([l, v]) => `<div><div class="muted small">${l}</div><b>${esc(v)}</b></div>`).join('')}</div>
+      <div class="grid sm sec">${[['活動', p.title], ['類型', p.type], ['日期', A.fmtD(p.date)], ['地點', [A.countryName(p.country), p.city, p.place].filter(Boolean).join(' ')], ['團體', A.gNames(p)], ['成員', (p.memberIds || []).map(m => A.get(m)?.name).filter(Boolean).join('、')]].filter(x => x[1]).map(([l, v]) => `<div><div class="muted small">${l}</div><b>${esc(v)}</b></div>`).join('')}</div>
       ${p.note ? `<p style="white-space:pre-wrap;font-family:var(--hand)">${esc(p.note)}</p>` : ''}
       <div class="row small">${src ? `<span class="pill">來源：${esc(src.title)}（月計畫）</span>` : ''}${tk ? `<button class="pill" data-act="showTicket" data-id="${esc(tk.id)}">票根・${esc(tk.concert)}</button>` : ''}${di.map(d => `<button class="pill" data-act="openDiary" data-id="${esc(d.id)}">日記・${esc(d.title)}</button>`).join('')}</div>
       <div class="fbar"><button class="btn" data-act="stampDiary" data-id="${esc(p.id)}">寫成拼貼日記</button><button class="btn pri" data-act="editStamp" data-id="${esc(p.id)}">編輯</button></div>`);
@@ -110,7 +110,7 @@
         ...(p.id ? [] : [{ n: 'evLink', l: '對應已追蹤的活動（避免重複印章）', t: 'select', o: [['', '不對應'], ...evs.map(e => [e.id, `${A.fmtD(e.start.slice(0, 10))} ${e.title}`])] }]),
         { n: 'date', l: '日期', t: 'date', req: true, half: true },
         { n: 'type', l: '活動類型', t: 'select', o: A.EVENT_TYPES, half: true },
-        { n: 'groupId', l: '團體', t: 'select', o: A.groupOpts(), half: true },
+        { n: 'groupIds', l: '團體（可複選）', t: 'groups' },
         { n: 'memberIds', l: '成員', t: 'chips', o: A.members().map(m => [m.id, m.name, m.groupId]) },
         { n: 'country', l: '國家／地區', t: 'select', o: A.countryOpts(), half: true },
         { n: 'city', l: '城市', half: true, list: Object.keys(CITY) },
@@ -132,17 +132,52 @@
   };
 
   /* ---------- world map ---------- */
+  // bounding box of a country in map units; scattered territories fall back to the main landmass
+  const bboxOf = d => {
+    // one box per outline piece; a piece that jumps across the date line is split there
+    const parts = [];
+    d.split('M').filter(Boolean).forEach(seg => { const n = (seg.match(/-?[\d.]+/g) || []).map(Number); let bx = null, px = null;
+      for (let i = 0; i + 1 < n.length; i += 2) { const x = n[i], y = n[i + 1]; if (bx && Math.abs(x - px) > 500) { parts.push(bx); bx = null; } bx = bx ? [Math.min(bx[0], x), Math.min(bx[1], y), Math.max(bx[2], x), Math.max(bx[3], y)] : [x, y, x, y]; px = x; }
+      if (bx) parts.push(bx); });
+    if (!parts.length) return null;
+    // keep the main landmass plus pieces chained close to it (drops far-off territories)
+    const area = b => (b[2] - b[0] + .1) * (b[3] - b[1] + .1), M = 12;
+    let u = parts.slice().sort((p, q) => area(q) - area(p))[0], left = parts.filter(b => b !== u), grew = true;
+    while (grew) { grew = false; left = left.filter(b => { if (b[0] < u[2] + M && b[2] > u[0] - M && b[1] < u[3] + M && b[3] > u[1] - M) { u = [Math.min(u[0], b[0]), Math.min(u[1], b[1]), Math.max(u[2], b[2]), Math.max(u[3], b[3])]; grew = true; return false; } return true; }); }
+    return u;
+  };
+  const ptOf = p => { const k = cityKey(p.city); if (k) return { ll: CITY[k], label: k }; const x = EXTRA.find(e => e[0] === p.country); return x ? { ll: x.slice(2), label: x[1] } : null; };
+  A.actions.wmPick = id => { A.ui.f.wm = { c: id || '' }; A.render(); document.querySelector('.map')?.scrollIntoView({ block: 'start', behavior: 'smooth' }); };
+  A.actions.wmAdd = id => A.actions.editStamp(null, { country: id });
   A.views.worldmap = () => {
     if (!A.world) { A.loadWorld().then(() => A.ui.route === 'worldmap' && A.render()); return '<div class="loading">地圖載入中…</div>'; }
-    const pps = A.scoped('passport'), vis = new Set(pps.map(p => p.country).filter(Boolean));
-    const dots = {}; pps.forEach(p => { const k = cityKey(p.city); if (k) (dots[k] ||= []).push(p); else { const x = EXTRA.find(e => e[0] === p.country); if (x) (dots[x[1]] ||= []).push(p); } });
+    const pps = A.scoped('passport'), vis = new Set(pps.map(p => p.country).filter(Boolean)), sel = (A.ui.f.wm || {}).c || '';
+    const pts = {}; pps.forEach(p => { const q = ptOf(p); if (q) (pts[q.label] ||= { ll: q.ll, l: [], c: p.country }).l.push(p); });
     const unknown = [...new Set(pps.filter(p => p.city && !cityKey(p.city)).map(p => p.city))];
     const byC = {}; pps.forEach(p => { if (p.country) (byC[p.country] ||= []).push(p); });
-    return `<div class="sec row"><h1 class="y2k">追星世界地圖</h1><span class="spacer"></span><a class="btn sm" href="#passport">追星護照</a></div>
-      <div class="map sec"><svg viewBox="0 0 1000 500" role="img" aria-label="去過的國家與城市地圖">${A.world.map(w => `<path d="${w.d}" class="${vis.has(w.id) ? 'v' : ''}"><title>${esc(ZH[w.n] || w.n)}</title></path>`).join('')}
-        ${Object.entries(dots).map(([c, l]) => { const ll = CITY[c] || EXTRA.find(e => e[1] === c)?.slice(2); const [x, y] = proj(ll[0], ll[1]); return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${Math.min(9, 4 + l.length)}"><title>${esc(c)}：${l.length} 次</title></circle>`; }).join('')}</svg></div>
-      <div class="grid">${A.win('去過的國家／地區', Object.keys(byC).length ? `<div class="list">${Object.entries(byC).sort((a, b) => b[1].length - a[1].length).map(([c, l]) => `<div class="li" style="cursor:default"><div class="t"><b>${esc(A.countryName(c))}</b><span class="muted small">${[...new Set(l.map(p => p.city).filter(Boolean))].map(esc).join('、') || '未填城市'}</span></div><span class="mid">${l.length}</span></div>`).join('')}</div>` : '<p class="muted">還沒有造訪紀錄</p>')}
-        ${A.win('城市足跡', Object.keys(dots).length ? `<div class="list">${Object.entries(dots).map(([c, l]) => `<div class="li" style="cursor:default"><div class="t"><b>${esc(c)}</b><span class="muted small">${l.map(p => esc(p.title)).slice(0, 3).join('、')}</span></div><span class="mid">${l.length}</span></div>`).join('')}</div>` : '<p class="muted">還沒有城市足跡</p>')}</div>
-      ${unknown.length ? `<p class="muted small sec">這些城市沒有內建座標，只點亮所在國家：${unknown.map(esc).join('、')}</p>` : ''}`;
+    // zoom to the chosen country (its outline plus any of its city dots)
+    let vb = [0, 0, 1000, 500];
+    if (sel) {
+      const w = A.world.find(x => x.id === sel), ex = EXTRA.find(e => e[0] === sel);
+      let bb = w ? bboxOf(w.d) : ex ? (([x, y]) => [x - 4, y - 2, x + 4, y + 2])(proj(ex[2], ex[3])) : null;
+      Object.values(pts).filter(v => v.c === sel).forEach(v => { const [x, y] = proj(v.ll[0], v.ll[1]); bb = bb ? [Math.min(bb[0], x), Math.min(bb[1], y), Math.max(bb[2], x), Math.max(bb[3], y)] : [x, y, x, y]; });
+      if (bb) { const cx = (bb[0] + bb[2]) / 2, cy = (bb[1] + bb[3]) / 2, wd = Math.max(24, (bb[2] - bb[0]) * 1.35, (bb[3] - bb[1]) * 1.35 * 2); vb = [cx - wd / 2, cy - wd / 4, wd, wd / 2]; }
+    }
+    const k = vb[2] / 1000, zoomed = !!sel;
+    const dotsSvg = Object.entries(pts).map(([c, v]) => { const [x, y] = proj(v.ll[0], v.ll[1]), r = (zoomed ? 6 : Math.min(9, 4 + v.l.length)) * (zoomed ? k * 1.2 : 1), on = !zoomed || v.c === sel;
+      return `<g class="wmdot${on ? '' : ' dim'}"><circle cx="${x.toFixed(2)}" cy="${y.toFixed(2)}" r="${Math.max(r, .4).toFixed(2)}"><title>${esc(c)}：${v.l.length} 次</title></circle>${zoomed && on ? `<text x="${(x + r * 1.4).toFixed(2)}" y="${(y + r * .5).toFixed(2)}" font-size="${(13 * k * 1.2).toFixed(2)}">${esc(c)}（${v.l.length}）</text>` : ''}</g>`; }).join('');
+    const detail = () => {
+      const l = (byC[sel] || []).slice().sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+      const cities = {}; l.forEach(p => (cities[p.city || '未填城市'] ||= []).push(p));
+      return A.win(`${A.countryName(sel)}・詳細位置`, `<div class="row" style="margin-bottom:8px"><span class="pill">${l.length} 次</span><span class="pill">${Object.keys(cities).length} 個城市</span><span class="spacer"></span><button class="btn sm" data-act="wmAdd" data-id="${esc(sel)}">＋ 新增這裡的印章</button><button class="btn sm" data-act="wmPick" data-id="">回到全世界</button></div>
+        ${l.length ? Object.entries(cities).map(([c, ps]) => `<b class="small">📍 ${esc(c)}</b><div class="list" style="margin:4px 0 10px">${ps.map(p => `<div class="li" data-act="showStamp" data-id="${esc(p.id)}"><div class="t"><b>${esc(p.title || '')}</b><span class="muted small">${esc(A.fmtD(p.date))}${p.place ? '・' + esc(p.place) : ''}${p.type ? '・' + esc(p.type) : ''}${p.groupId || (p.groupIds || []).length ? '・' + esc(A.gNames ? A.gNames(p) : A.gName(p.groupId)) : ''}</span></div></div>`).join('')}</div>`).join('') : '<p class="muted">還沒有在這裡的追星紀錄。</p>'}`);
+    };
+    return `<div class="sec row"><h1 class="y2k">追星世界地圖</h1><span class="spacer"></span>${sel ? '<button class="btn sm" data-act="wmPick" data-id="">回到全世界</button>' : ''}<a class="btn sm" href="#passport">追星護照</a></div>
+      <p class="muted small">點地圖上的國家或下方清單，就能放大看那個國家的城市、場館和每一次的紀錄。</p>
+      <div class="map sec${zoomed ? ' zoom' : ''}"><svg viewBox="${vb.map(n => n.toFixed(2)).join(' ')}" role="img" aria-label="去過的國家與城市地圖">${A.world.map(w => `<path d="${w.d}" class="${vis.has(w.id) ? 'v' : ''}${sel && w.id === sel ? ' sel' : ''}"${w.id ? ` data-act="wmPick" data-id="${esc(w.id)}"` : ''}><title>${esc(ZH[w.n] || w.n)}</title></path>`).join('')}${dotsSvg}</svg></div>
+      ${sel ? `<div class="sec">${detail()}</div>` : ''}
+      <div class="grid">${A.win('去過的國家／地區', Object.keys(byC).length ? `<div class="list">${Object.entries(byC).sort((a, b) => b[1].length - a[1].length).map(([c, l]) => `<div class="li" data-act="wmPick" data-id="${esc(c)}"><div class="t"><b>${esc(A.countryName(c))}</b><span class="muted small">${[...new Set(l.map(p => p.city).filter(Boolean))].map(esc).join('、') || '未填城市'}</span></div><span class="mid">${l.length}</span></div>`).join('')}</div>` : '<p class="muted">還沒有造訪紀錄</p>')}
+        ${A.win('城市足跡', Object.keys(pts).length ? `<div class="list">${Object.entries(pts).map(([c, v]) => `<div class="li" data-act="wmPick" data-id="${esc(v.c || '')}"><div class="t"><b>${esc(c)}</b><span class="muted small">${v.l.map(p => esc(p.title)).slice(0, 3).join('、')}</span></div><span class="mid">${v.l.length}</span></div>`).join('')}</div>` : '<p class="muted">還沒有城市足跡</p>')}</div>
+      ${unknown.length ? `<p class="muted small sec">這些城市沒有內建座標，只點亮所在國家（詳細清單仍會列出）：${unknown.map(esc).join('、')}</p>` : ''}`;
   };
 })(App);

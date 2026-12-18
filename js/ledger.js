@@ -4,7 +4,7 @@
   const ARRIVE = ['已到貨', '預購中', '運送中'];
   const isSpent = e => !e.zero && (!e.status || e.status === 'paid');
   A.isSpent = isSpent;
-  A.spend = (filter, gid = A.cur()) => A.all('expense').filter(e => isSpent(e) && (gid === 'all' || e.groupId === gid) && filter(e)).reduce((s, e) => s + A.expTWD(e), 0);
+  A.spend = (filter, gid = A.cur()) => A.all('expense').filter(e => isSpent(e) && (gid === 'all' || A.gIds(e).includes(gid)) && filter(e)).reduce((s, e) => s + A.expTWD(e), 0);
   A.budget = (gid = A.cur()) => A.settings().budgets[gid] || {};
   A.budgetState = (gid = A.cur()) => {
     const b = A.budget(gid), ym = A.ym(A.today()), y = ym.slice(0, 4);
@@ -38,7 +38,7 @@
     const q = (f.q || '').toLowerCase();
     let rows = A.scoped('expense').filter(e => A.ym(e.date) === ym)
       .filter(e => !f.cat || e.catId === f.cat).filter(e => !f.st || (e.status || 'paid') === f.st).filter(e => !f.mem || e.memberId === f.mem || (e.lines || []).some(l => l.memberId === f.mem))
-      .filter(e => !q || [e.title, e.note, A.catName(e.catId), A.gName(e.groupId), A.get(e.memberId)?.name, ...(e.lines || []).map(l => l.name)].join(' ').toLowerCase().includes(q));
+      .filter(e => !q || [e.title, e.note, A.catName(e.catId), A.gNames(e), A.get(e.memberId)?.name, ...(e.lines || []).map(l => l.name)].join(' ').toLowerCase().includes(q));
     const sort = f.sort || 'date';
     rows.sort((a, b) => sort === 'amt' ? A.expTWD(b) - A.expTWD(a) : (b.date || '').localeCompare(a.date || '') || (b.created || '').localeCompare(a.created || ''));
     h += `<div class="sec card"><div class="row">${A.monthNav('ledger', ym)}<span class="spacer"></span><div style="text-align:right"><div class="muted small">本月儲值（已付款）</div><div class="big">${A.money(monthSpend)}</div></div></div>
@@ -59,7 +59,7 @@
     const m = A.get(e.memberId), st = e.status && e.status !== 'paid' ? `<span class="pill${e.status === 'unpaid' ? ' warn' : ''}">${A.PAY_STATUS[e.status]}</span>` : '';
     const n = (e.lines || []).length;
     return `<div class="li" data-act="editExpense" data-id="${esc(e.id)}"><span class="catic" style="background:${esc(A.gColor(e.groupId))}33">${esc(A.catName(e.catId).slice(0, 2))}</span>
-      <div class="t"><b>${esc(e.title || A.catName(e.catId))}</b><span class="muted small">${esc(A.catName(e.catId))}${e.groupId ? '・' + esc(A.gName(e.groupId)) : ''}${m ? '・' + esc(m.name) : ''}${n ? `・${n} 件收藏品` : ''}${e.due ? '・期限 ' + A.fmtD(e.due) : ''}</span></div>
+      <div class="t"><b>${esc(e.title || A.catName(e.catId))}</b><span class="muted small">${esc(A.catName(e.catId))}${e.groupId ? '・' + esc(A.gNames(e)) : ''}${m ? '・' + esc(m.name) : ''}${n ? `・${n} 件收藏品` : ''}${e.due ? '・期限 ' + A.fmtD(e.due) : ''}</span></div>
       ${(e.refunds || []).length ? `<span class="pill ok">退款 ${A.money(A.refundTWD(e))}</span>` : ''}${e.photoPending ? '<span class="pill warn">待補照片</span>' : ''}${e.arrive && e.arrive !== '已到貨' ? `<span class="pill">${esc(e.arrive)}</span>` : ''}${st}<div class="amt">${A.money(e.amount, e.currency)}${e.currency !== 'TWD' ? `<div class="muted small">≈ ${A.money(A.expTWD(e))}</div>` : ''}</div></div>`;
   }
 
@@ -111,7 +111,7 @@
         { n: 'currency', l: '幣別', t: 'select', o: A.CURRENCIES, half: true },
         { n: 'rate', l: '匯率（1 單位 = ? 台幣）', t: 'number', half: true, hint: '依「設定」的參考匯率帶入，可自行修改' },
         { n: 'status', l: '付款狀態', t: 'select', o: Object.entries(A.PAY_STATUS), half: true },
-        { n: 'groupId', l: '團體', t: 'select', o: A.groupOpts(), half: true },
+        { n: 'groupIds', l: '團體（可複選）', t: 'groups' },
         { n: 'memberId', l: '成員', t: 'select', o: A.memberOpts(), half: true },
         { n: 'title', l: '品項名稱', ph: '例：巡演 VIP 票（實體週邊會用商品名稱）' },
         { n: 'merch', t: 'html', l: '', html: `<div class="fsec" id="merchSec"><b>實體週邊：拍下實物並同步收藏圖鑑</b><p class="small muted" style="margin:4px 0 10px">每件商品會自動建立或更新一件收藏品，儲值金額只算這一筆，不會重複計算。尚未收到商品時，可先放訂單截圖，到貨後再補拍。</p>
@@ -127,9 +127,9 @@
         if (!rate.value) rate.value = A.settings().rates[cur.value] ?? 1;
         cur.addEventListener('change', () => { rate.value = A.settings().rates[cur.value] ?? 1; });
         const draw = () => { box.innerHTML = lines.map((l, i) => lineHtml(l, i, F)).join(''); $$('[data-line]', box).forEach((el, i) => { el.dataset.item = lines[i].itemId || ''; }); $$('[data-media]', box).forEach(b => A.drawMedia(b, F)); filt(); };
-        const filt = () => { const g = form.elements.groupId.value; $$('[data-line] option[data-g]', box).forEach(o => { o.hidden = g && o.dataset.g !== g; }); };
+        const gch = form.querySelector('[data-gchips]'), filt = () => { const gs = gch ? $$('input:checked', gch).map(i => i.value) : []; $$('[data-line] option[data-g]', box).forEach(o => { o.hidden = gs.length > 0 && !gs.includes(o.dataset.g); }); };
         const toggle = () => { const p = A.isPhys(cat.value); form.querySelector('#merchSec').hidden = !p; form.querySelector('#f_title').closest('label').hidden = p; };
-        form.elements.groupId.addEventListener('change', filt);
+        gch && gch.addEventListener('change', filt);
         cat.addEventListener('change', () => { lines = readLines(form, F).map(l => ({ ...l, colCatId: l.colCatId || A.colCatFor(cat.value) })); toggle(); });
         form.querySelector('#addLine').onclick = () => { lines = readLines(form, F); lines.push({ lid: A.rid('ln'), qty: 1, colCatId: A.colCatFor(cat.value) }); draw(); };
         box.addEventListener('click', ev => { const b = ev.target.closest('[data-lrm]'); if (b) { lines = readLines(form, F).filter(l => l.lid !== b.dataset.lrm); draw(); } });
@@ -278,7 +278,7 @@
   A.actions.exportCSV = () => {
     const cols = ['日期', '品項', '儲值類別', '團體', '成員', '儲值金額', '幣別', '匯率', '台幣金額', '狀態', '到貨狀態', '待補照片', '期限', '購買來源', '備註'];
     const q = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
-    const lines = A.scoped('expense').sort((a, b) => (a.date || '').localeCompare(b.date || '')).map(e => [e.date, e.zero ? '零儲值日' : e.title, e.zero ? '' : A.catName(e.catId), A.gName(e.groupId), A.get(e.memberId)?.name, e.amount, e.currency, e.rate, A.expTWD(e), e.zero ? '' : A.PAY_STATUS[e.status || 'paid'], e.arrive || '', e.photoPending ? '是' : '', e.due, e.shop, e.note].map(q).join(','));
+    const lines = A.scoped('expense').sort((a, b) => (a.date || '').localeCompare(b.date || '')).map(e => [e.date, e.zero ? '零儲值日' : e.title, e.zero ? '' : A.catName(e.catId), A.gNames(e), A.get(e.memberId)?.name, e.amount, e.currency, e.rate, A.expTWD(e), e.zero ? '' : A.PAY_STATUS[e.status || 'paid'], e.arrive || '', e.photoPending ? '是' : '', e.due, e.shop, e.note].map(q).join(','));
     A.saveFile(`追星儲值明細_${A.today()}.csv`, '\ufeff' + [cols.map(q).join(','), ...lines].join('\n'), 'text/csv');
   };
 })(App);
